@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Icon from './Icon.jsx';
 import Combobox from './Combobox.jsx';
 import {
-  BRANDS_KBEAUTY, CATEGORIES, CONCERNS, findCategory, DELIVERY_MODES, FAQ, findProduct, fmt, img, pad, PRODUCTS, SHOP, waLink, WILAYAS, wilayaByCode
+  BRANDS_KBEAUTY, CATEGORIES, CONCERNS, findCategory, inCategory, DELIVERY_MODES, FAQ, findProduct, fmt, img, pad, PRODUCTS, SHOP, waLink, WILAYAS, wilayaByCode
 } from './data.js';
 import { getOrder, go, Link, newOrderNumber, saveOrder, useRoute, useStore } from './store.jsx';
 import {
@@ -17,11 +17,6 @@ function useTitle(title, description) {
 }
 
 /* ================================================================ Accueil */
-const NEEDS = [
-  ['rougeurs', 'drop'], ['imperfections', 'sparkle'], ['fermete', 'clock'],
-  ['eclat', 'sparkle'], ['apaisement', 'leaf'], ['hydratation', 'drop']
-];
-
 export function Home() {
   useTitle(null, 'Rzm Beauty : soins coréens et dermocosmétique originaux. Paiement à la livraison dans les 58 wilayas.');
   return (
@@ -62,13 +57,12 @@ export function Home() {
       <section className="section promises-band"><Promises /></section>
 
       <section className="section" aria-labelledby="t-besoin">
-        <div className="section__head"><h2 id="t-besoin" className="h2">Acheter par besoin</h2></div>
-        <ul className="needs">
-          {NEEDS.map(([key, icon]) => (
-            <li key={key}>
-              <Link to={`/boutique?soin=${key}`}>
-                <Icon name={icon} size={22} />
-                <span>{CONCERNS[key].label}</span>
+        <div className="section__head"><h2 id="t-besoin" className="h2">Nos catégories</h2></div>
+        <ul className="needs needs--cats">
+          {CATEGORIES.map((c) => (
+            <li key={c.slug}>
+              <Link to={`/boutique?cat=${c.slug}`}>
+                <span>{c.label}</span>
                 <Icon name="arrow" size={18} />
               </Link>
             </li>
@@ -110,7 +104,7 @@ export function Shop() {
   const subs = cat ? (cat.children || (cat.parents.length ? cat.parents[cat.parents.length - 1].children : null)) : CATEGORIES;
   useTitle(label || 'Boutique', 'Tous les produits Rzm Beauty : soins coréens, dermocosmétique, maquillage.');
   const list = useMemo(() => {
-    const l = PRODUCTS.filter((p) => (cat ? p.categories.includes(cat.slug) : true) && (soin === 'tous' || p.concerns.includes(soin)));
+    const l = PRODUCTS.filter((p) => (cat ? inCategory(p, cat.slug) : true) && (soin === 'tous' || p.concerns.includes(soin)));
     if (sort === 'asc') return [...l].sort((a, b) => a.price - b.price);
     if (sort === 'desc') return [...l].sort((a, b) => b.price - a.price);
     return l;

@@ -1,0 +1,688 @@
+[
+ {
+  "slug": "makeup",
+  "label": "Make-up",
+  "children": [
+   {
+    "slug": "mk-teint",
+    "label": "Teint",
+    "children": [
+     {
+      "slug": "mk-fond-de-teint",
+      "label": "Fond de teint, BB & CC crème"
+     },
+     {
+      "slug": "mk-anti-cernes",
+      "label": "Anti-cernes & correcteur"
+     },
+     {
+      "slug": "mk-base-teint",
+      "label": "Base & fixateur"
+     },
+     {
+      "slug": "mk-poudre",
+      "label": "Poudre libre & compacte"
+     },
+     {
+      "slug": "mk-blush",
+      "label": "Blush"
+     },
+     {
+      "slug": "mk-bronzer",
+      "label": "Bronzer & contouring"
+     },
+     {
+      "slug": "mk-highlighter",
+      "label": "Highlighter"
+     },
+     {
+      "slug": "mk-palette-teint",
+      "label": "Palette teint"
+     }
+    ]
+   },
+   {
+    "slug": "mk-yeux",
+    "label": "Yeux",
+    "children": [
+     {
+      "slug": "mk-palette-yeux",
+      "label": "Palette yeux et fards"
+     },
+     {
+      "slug": "mk-mascara",
+      "label": "Mascara"
+     },
+     {
+      "slug": "mk-eyeliner",
+      "label": "Eye liner"
+     },
+     {
+      "slug": "mk-khol",
+      "label": "Crayon & khol"
+     }
+    ]
+   },
+   {
+    "slug": "mk-sourcils",
+    "label": "Sourcils",
+    "children": [
+     {
+      "slug": "mk-crayon-sourcils",
+      "label": "Crayon & pommade"
+     },
+     {
+      "slug": "mk-gel-sourcils",
+      "label": "Gel & mascara"
+     },
+     {
+      "slug": "mk-kit-sourcils",
+      "label": "Kit sourcils"
+     }
+    ]
+   },
+   {
+    "slug": "mk-levres",
+    "label": "Lèvres",
+    "children": [
+     {
+      "slug": "mk-rouge-levres",
+      "label": "Rouge à lèvres"
+     },
+     {
+      "slug": "mk-gloss",
+      "label": "Gloss & lip oil"
+     },
+     {
+      "slug": "mk-crayon-levres",
+      "label": "Crayon à lèvres"
+     },
+     {
+      "slug": "mk-baume-levres",
+      "label": "Baume à lèvres"
+     },
+     {
+      "slug": "mk-base-levres",
+      "label": "Base lèvres & repulpant"
+     },
+     {
+      "slug": "mk-coffrets-levres",
+      "label": "Coffrets lèvres"
+     }
+    ]
+   },
+   {
+    "slug": "mk-demaquillants",
+    "label": "Démaquillant"
+   },
+   {
+    "slug": "mk-coffrets",
+    "label": "Coffret makeup"
+   },
+   {
+    "slug": "mk-pinceaux",
+    "label": "Pinceaux & éponge"
+   },
+   {
+    "slug": "beauty-bags",
+    "label": "Trousses & Pochettes"
+   },
+   {
+    "slug": "mk-accessoires",
+    "label": "Accessoires"
+   }
+  ]
+ },
+ {
+  "slug": "soins-visage",
+  "label": "Soin visage",
+  "children": [
+   {
+    "slug": "sv-type-soins",
+    "label": "Type de soins",
+    "children": [
+     {
+      "slug": "sv-nettoyants",
+      "label": "Nettoyants et démaquillants"
+     },
+     {
+      "slug": "sv-lotion",
+      "label": "Lotion, essence, pads, mist"
+     },
+     {
+      "slug": "sv-serum",
+      "label": "Sérum & huile"
+     },
+     {
+      "slug": "sv-creme-jour",
+      "label": "Crème jour"
+     },
+     {
+      "slug": "sv-creme-nuit",
+      "label": "Crème nuit"
+     },
+     {
+      "slug": "sv-contour-yeux",
+      "label": "Contour des yeux & patch"
+     },
+     {
+      "slug": "sv-soin-levres",
+      "label": "Soin lèvres"
+     },
+     {
+      "slug": "sv-gommage",
+      "label": "Gommage & peeling"
+     },
+     {
+      "slug": "sv-masques",
+      "label": "Masque"
+     },
+     {
+      "slug": "sv-cils-sourcils",
+      "label": "Soin cils / sourcils"
+     },
+     {
+      "slug": "sv-solaire",
+      "label": "Solaire visage"
+     },
+     {
+      "slug": "sv-coffrets",
+      "label": "Coffret soins"
+     }
+    ]
+   },
+   {
+    "slug": "sv-type-peau",
+    "label": "Soins pour",
+    "children": [
+     {
+      "slug": "peau-acneique",
+      "label": "Peau acnéique"
+     },
+     {
+      "slug": "sv-peau-seche",
+      "label": "Peau sèche"
+     },
+     {
+      "slug": "sv-peau-normale",
+      "label": "Peau normale"
+     },
+     {
+      "slug": "sv-peau-mixte-grasse",
+      "label": "Mixte à grasse"
+     },
+     {
+      "slug": "sv-peau-mature",
+      "label": "Peau mature"
+     },
+     {
+      "slug": "sv-peau-sensible",
+      "label": "Peau sensible"
+     },
+     {
+      "slug": "sv-peau-deshydratee",
+      "label": "Peau déshydratée"
+     },
+     {
+      "slug": "sv-tout-type-peau",
+      "label": "Tout type de peau"
+     }
+    ]
+   },
+   {
+    "slug": "sv-complements",
+    "label": "Compléments alimentaires"
+   },
+   {
+    "slug": "sv-accessoires",
+    "label": "Accessoires visage"
+   },
+   {
+    "slug": "sv-besoins",
+    "label": "Par besoin",
+    "children": [
+     {
+      "slug": "besoin-anti-imperfections",
+      "label": "Soin anti-imperfections"
+     },
+     {
+      "slug": "besoin-anti-rides",
+      "label": "Anti-rides & anti-âge"
+     },
+     {
+      "slug": "besoin-hydratant",
+      "label": "Soin hydratant"
+     },
+     {
+      "slug": "besoin-anti-taches",
+      "label": "Anti-tache"
+     },
+     {
+      "slug": "besoin-pores",
+      "label": "Soin pour les pores"
+     },
+     {
+      "slug": "besoin-glow",
+      "label": "Soin glow"
+     },
+     {
+      "slug": "besoin-peau-sensible",
+      "label": "Soin peau sensible"
+     },
+     {
+      "slug": "besoin-pour-acne",
+      "label": "Pour acné"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "cheveux",
+  "label": "Cheveux",
+  "children": [
+   {
+    "slug": "ch-type-soin",
+    "label": "Soin capillaire",
+    "children": [
+     {
+      "slug": "ch-preshampoing",
+      "label": "Préshampoing"
+     },
+     {
+      "slug": "ch-gommage-cuir",
+      "label": "Gommage cuir chevelu"
+     },
+     {
+      "slug": "ch-shampoing",
+      "label": "Shampoing"
+     },
+     {
+      "slug": "ch-apres-shampoing",
+      "label": "Après-shampoing"
+     },
+     {
+      "slug": "ch-masque",
+      "label": "Masque"
+     },
+     {
+      "slug": "ch-sans-rincage",
+      "label": "Crème et soin sans rinçage"
+     },
+     {
+      "slug": "ch-serum-huile",
+      "label": "Sérum et huile"
+     },
+     {
+      "slug": "ch-protection-thermique",
+      "label": "Protection thermique"
+     },
+     {
+      "slug": "ch-soin-specifique",
+      "label": "Soin spécifique"
+     },
+     {
+      "slug": "ch-laque",
+      "label": "Laque et shampoing sec"
+     }
+    ]
+   },
+   {
+    "slug": "ch-type-cheveux",
+    "label": "Type de cheveux",
+    "children": [
+     {
+      "slug": "ch-secs-abimes",
+      "label": "Cheveux secs ou abîmés"
+     },
+     {
+      "slug": "ch-gras",
+      "label": "Cheveux gras"
+     },
+     {
+      "slug": "ch-normaux",
+      "label": "Cheveux normaux"
+     },
+     {
+      "slug": "ch-epais",
+      "label": "Cheveux épais"
+     },
+     {
+      "slug": "ch-ondules-boucles",
+      "label": "Cheveux ondulés, bouclés"
+     },
+     {
+      "slug": "ch-fins",
+      "label": "Cheveux fins sans volume"
+     },
+     {
+      "slug": "ch-colores",
+      "label": "Cheveux colorés et méchés"
+     },
+     {
+      "slug": "ch-blonds-decolores",
+      "label": "Cheveux blonds ou décolorés"
+     }
+    ]
+   },
+   {
+    "slug": "ch-outils",
+    "label": "Outils & accessoires",
+    "children": [
+     {
+      "slug": "ch-brosses",
+      "label": "Brosses & peignes"
+     },
+     {
+      "slug": "ch-appareils",
+      "label": "Lisseur, boucleur, sèche-cheveux"
+     }
+    ]
+   },
+   {
+    "slug": "ch-complements",
+    "label": "Complément alimentaire"
+   },
+   {
+    "slug": "ch-parfum",
+    "label": "Parfum et brume capillaire"
+   },
+   {
+    "slug": "ch-coffrets",
+    "label": "Coffret capillaire"
+   },
+   {
+    "slug": "ch-besoins",
+    "label": "Par besoin",
+    "children": [
+     {
+      "slug": "besoin-anti-chute",
+      "label": "Anti chute"
+     },
+     {
+      "slug": "besoin-reparation",
+      "label": "Réparation capillaire"
+     },
+     {
+      "slug": "besoin-hydratation-capillaire",
+      "label": "Hydratation capillaire"
+     },
+     {
+      "slug": "besoin-brillance",
+      "label": "Brillance et lissage"
+     },
+     {
+      "slug": "besoin-solaire-capillaire",
+      "label": "Solaire capillaire"
+     },
+     {
+      "slug": "besoin-anti-pelliculaire",
+      "label": "Anti pelliculaire"
+     },
+     {
+      "slug": "besoin-cheveux-cassants",
+      "label": "Cheveux cassants"
+     },
+     {
+      "slug": "besoin-anti-frisottis",
+      "label": "Anti frisottis"
+     },
+     {
+      "slug": "besoin-volume",
+      "label": "Volume"
+     },
+     {
+      "slug": "besoin-protection-coloration",
+      "label": "Protection coloration"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "corps-bain",
+  "label": "Corps & Bain",
+  "children": [
+   {
+    "slug": "cb-gel-douche",
+    "label": "Gel douche & savon solide"
+   },
+   {
+    "slug": "cb-gommage",
+    "label": "Gommage corps"
+   },
+   {
+    "slug": "cb-creme-corps",
+    "label": "Crème & lait hydratants et huile"
+   },
+   {
+    "slug": "cb-mains",
+    "label": "Soin mains & ongles"
+   },
+   {
+    "slug": "cb-pieds",
+    "label": "Soin pieds"
+   },
+   {
+    "slug": "cb-deodorant",
+    "label": "Déodorant"
+   },
+   {
+    "slug": "cb-intime",
+    "label": "Soin intime"
+   },
+   {
+    "slug": "cb-brume-corps",
+    "label": "Brume corporelle"
+   },
+   {
+    "slug": "cb-solaire",
+    "label": "Solaire corps"
+   },
+   {
+    "slug": "cb-dentaire",
+    "label": "Hygiène dentaire"
+   },
+   {
+    "slug": "cb-coffrets",
+    "label": "Coffret corps"
+   },
+   {
+    "slug": "cb-complements",
+    "label": "Compléments alimentaires"
+   },
+   {
+    "slug": "cb-accessoires",
+    "label": "Accessoire corps"
+   }
+  ]
+ },
+ {
+  "slug": "parfums",
+  "label": "Parfums",
+  "children": [
+   {
+    "slug": "pf-femme",
+    "label": "Femme",
+    "children": [
+     {
+      "slug": "pf-femme-edp",
+      "label": "Parfum et eau de parfum"
+     },
+     {
+      "slug": "pf-femme-edt",
+      "label": "Eau de toilette"
+     },
+     {
+      "slug": "pf-femme-brume",
+      "label": "Brume corporelle"
+     },
+     {
+      "slug": "pf-femme-cheveux",
+      "label": "Parfum et brume capillaire"
+     }
+    ]
+   },
+   {
+    "slug": "pf-homme",
+    "label": "Homme",
+    "children": [
+     {
+      "slug": "pf-homme-edp",
+      "label": "Parfum et eau de parfum"
+     },
+     {
+      "slug": "pf-homme-edt",
+      "label": "Eau de toilette"
+     }
+    ]
+   },
+   {
+    "slug": "pf-mixte",
+    "label": "Mixte"
+   },
+   {
+    "slug": "pf-famille",
+    "label": "Famille olfactive",
+    "children": [
+     {
+      "slug": "pf-floral",
+      "label": "Floral"
+     },
+     {
+      "slug": "pf-boise",
+      "label": "Boisé"
+     },
+     {
+      "slug": "pf-musque",
+      "label": "Musqué"
+     },
+     {
+      "slug": "pf-ambre",
+      "label": "Ambré (oriental)"
+     },
+     {
+      "slug": "pf-fruite",
+      "label": "Fruité"
+     },
+     {
+      "slug": "pf-agrumes",
+      "label": "Agrumes / hespéridé"
+     },
+     {
+      "slug": "pf-gourmand",
+      "label": "Gourmands"
+     },
+     {
+      "slug": "pf-frais",
+      "label": "Frais / Aromatique"
+     },
+     {
+      "slug": "pf-chypre",
+      "label": "Chyprés"
+     },
+     {
+      "slug": "pf-aquatique",
+      "label": "Aquatique / Marin"
+     },
+     {
+      "slug": "pf-epice",
+      "label": "Épicé"
+     },
+     {
+      "slug": "pf-poudre",
+      "label": "Poudré"
+     },
+     {
+      "slug": "pf-vanille",
+      "label": "Vanillé"
+     }
+    ]
+   },
+   {
+    "slug": "pf-coffrets",
+    "label": "Coffrets",
+    "children": [
+     {
+      "slug": "pf-femme-coffrets",
+      "label": "Coffrets femme"
+     },
+     {
+      "slug": "pf-homme-coffrets",
+      "label": "Coffrets homme"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "maison",
+  "label": "Maison",
+  "children": [
+   {
+    "slug": "mz-diffuseurs",
+    "label": "Diffuseurs de parfum"
+   },
+   {
+    "slug": "mz-senteurs",
+    "label": "Senteurs pour diffuseur"
+   },
+   {
+    "slug": "mz-interieur",
+    "label": "Parfum d'intérieur"
+   },
+   {
+    "slug": "mz-batonnets",
+    "label": "Bâtonnets parfumés"
+   },
+   {
+    "slug": "mz-coffrets",
+    "label": "Coffret maison"
+   },
+   {
+    "slug": "mz-linge",
+    "label": "Parfum linge"
+   },
+   {
+    "slug": "mz-bougies",
+    "label": "Bougies"
+   }
+  ]
+ },
+ {
+  "slug": "homme",
+  "label": "Homme",
+  "children": [
+   {
+    "slug": "hm-parfums",
+    "label": "Parfums"
+   },
+   {
+    "slug": "hm-coffrets",
+    "label": "Coffrets"
+   },
+   {
+    "slug": "hm-corps-bain",
+    "label": "Corps & bain"
+   },
+   {
+    "slug": "hm-lunettes",
+    "label": "Lunettes de soleil"
+   }
+  ]
+ },
+ {
+  "slug": "lunettes",
+  "label": "Lunettes de soleil",
+  "children": [
+   {
+    "slug": "lu-femme",
+    "label": "Femme"
+   },
+   {
+    "slug": "lu-homme",
+    "label": "Homme"
+   }
+  ]
+ }
+]

@@ -807,3 +807,9 @@ body { font-size: 15.5px; }
 .menu__nav > a.menu__top, .menu__nav > .menu__group--top { border-bottom: 1px solid var(--line); }
 .menu__nav a.menu__leaf { font-weight: 500; }
 .menu__nav .menu__row.menu__sub > a { font-weight: 500; }
+.needs--cats { grid-template-columns: repeat(4, 1fr); }
+.needs--cats a { grid-template-columns: 1fr auto; }
+@media (max-width: 760px) { .needs--cats { grid-template-columns: 1fr 1fr; } .needs--cats a { grid-template-columns: 1fr auto; } }
+.menu__nav .menu__row.menu__leaf > a { font-weight: 500; font-size: 15px; text-transform: uppercase; letter-spacing: .02em; color: #3a302b; min-height: 44px; display: flex; align-items: center; }
+.menu__children--line .menu__children--line { padding-left: 18px; }
+.chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }

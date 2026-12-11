@@ -79,10 +79,10 @@ export function AnnounceBar() {
 
 /* ================= En-tête ================= */
 const NAV = [
-  ['/boutique?cat=femme', 'Femme'],
-  ['/boutique?cat=beaute', 'Beauté'],
-  ['/boutique?cat=makeup', 'Makeup'],
-  ['/livraison', 'Livraison'],
+  ['/boutique?cat=makeup', 'Make-up'],
+  ['/boutique?cat=soins-visage', 'Soin visage'],
+  ['/boutique?cat=cheveux', 'Cheveux'],
+  ['/boutique?cat=parfums', 'Parfums'],
   ['/contact', 'Contact']
 ];
 
@@ -430,11 +430,7 @@ export function Footer() {
         <div className="footer__col">
           <h4>Boutique</h4>
           <Link to="/boutique">Tous les produits</Link>
-          <Link to="/boutique?cat=femme">Femme</Link>
-          <Link to="/boutique?cat=skincare">Skincare</Link>
-          <Link to="/boutique?cat=korean-skincare">Korean skincare</Link>
-          <Link to="/boutique?cat=parfum">Parfum</Link>
-          <Link to="/boutique?cat=makeup">Makeup</Link>
+          {CATEGORIES.map((c) => <Link key={c.slug} to={`/boutique?cat=${c.slug}`}>{c.label}</Link>)}
         </div>
         <div className="footer__col">
           <h4>Aide</h4>

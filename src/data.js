@@ -41,7 +41,7 @@ export const PRODUCTS = [
     tint: 'mint',
     image: 'anua.webp',
     imageTall: 'anua-tall.webp',
-    categories: ['beaute', 'skincare', 'korean-skincare'],
+    categories: ['sv-serum', 'peau-acneique', 'sv-peau-sensible', 'besoin-anti-imperfections', 'besoin-pour-acne', 'besoin-peau-sensible'],
     concerns: ['rougeurs', 'imperfections', 'hydratation'],
     skin: 'Tous types de peau, en particulier les peaux sujettes aux rougeurs et aux imperfections.',
     hook: '10 % d’acide azélaïque, la douceur de l’acide hyaluronique.',
@@ -78,7 +78,7 @@ export const PRODUCTS = [
     tint: 'lilac',
     image: 'numbuzin.webp',
     imageTall: 'numbuzin-tall.webp',
-    categories: ['beaute', 'skincare', 'korean-skincare'],
+    categories: ['sv-lotion', 'sv-peau-mature', 'sv-tout-type-peau', 'besoin-anti-rides', 'besoin-glow'],
     concerns: ['fermete', 'eclat', 'hydratation'],
     skin: 'Tous types de peau.',
     hook: 'NAD+, peptides et niacinamide pour une peau qui se tient.',
@@ -115,7 +115,7 @@ export const PRODUCTS = [
     tint: 'peach',
     image: 'dr-althea.webp',
     imageTall: 'dr-althea-tall.webp',
-    categories: ['beaute', 'skincare', 'korean-skincare'],
+    categories: ['sv-creme-jour', 'sv-creme-nuit', 'sv-peau-sensible', 'sv-peau-deshydratee', 'besoin-hydratant', 'besoin-peau-sensible'],
     concerns: ['apaisement', 'imperfections', 'hydratation'],
     skin: 'Tous types de peau, y compris les peaux sensibles et à imperfections.',
     hook: '3 actifs anti-imperfections, 4 nourrissants, 5 apaisants.',
@@ -210,26 +210,14 @@ export const FAQ = [
   ['Et si mon colis arrive abîmé ?', 'Vérifiez votre colis devant le livreur. Si un produit est endommagé, contactez-nous le jour même sur WhatsApp avec une photo : nous trouvons une solution ensemble.']
 ];
 
-/* ---------- Catégories (menu + boutique) ----------
-   Pour ranger un produit : ajoutez la catégorie la plus précise ET ses parents
-   dans « categories » (ex. ['beaute', 'skincare', 'korean-skincare']). */
-export const CATEGORIES = [
-  { slug: 'femme', label: 'Femme' },
-  {
-    slug: 'beaute', label: 'Beauté', children: [
-      { slug: 'skincare', label: 'Skincare', children: [
-        { slug: 'cheveux', label: 'Cheveux' },
-        { slug: 'korean-skincare', label: 'Korean skincare' }
-      ] },
-      { slug: 'parfum', label: 'Parfum', children: [
-        { slug: 'parfum-femme', label: 'Parfum femme' },
-        { slug: 'parfum-homme', label: 'Parfum homme' }
-      ] },
-      { slug: 'makeup', label: 'Makeup' }
-    ]
-  }
-];
+/* ---------- Catégories (menu + boutique), même arbre que le catalogue de référence ----------
+   Dans « categories » d'un produit, mettez seulement les catégories les plus précises
+   (ex. ['sv-serum', 'peau-acneique']) : les catégories parentes en profitent automatiquement. */
+import CATEGORY_TREE from './categories.json';
+export const CATEGORIES = CATEGORY_TREE;
 const flat = [];
 const walk = (list, parents) => list.forEach((c) => { flat.push({ ...c, parents }); if (c.children) walk(c.children, [...parents, c]); });
 walk(CATEGORIES, []);
 export const findCategory = (slug) => flat.find((c) => c.slug === slug);
+const below = (c) => [c.slug, ...(c.children || []).flatMap(below)];
+export const inCategory = (p, slug) => { const c = findCategory(slug); if (!c) return false; const set = below(c); return p.categories.some((x) => set.includes(x)); };
