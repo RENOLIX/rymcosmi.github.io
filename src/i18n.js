@@ -12,7 +12,11 @@ const subs = new Set();
 function apply() {
   const h = document.documentElement;
   h.lang = lang;
+  // les menus fermés changent de côté avec la langue : pas d'animation à ce moment-là
+  // (sinon un deuxième menu traverse l'écran)
+  h.classList.add('lang-swap');
   h.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  setTimeout(() => h.classList.remove('lang-swap'), 120);
 }
 apply();
 

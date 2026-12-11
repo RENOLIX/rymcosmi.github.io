@@ -1169,3 +1169,6 @@ html[lang="ar"] .brand-hero__name { font-family: var(--sans) !important; }
    ============================================================ */
 .lg-tabbar { direction: ltr; }
 body.search-open .lg-tabbar { z-index: 96; }
+
+/* changement de langue : les tiroirs fermés changent de côté sans glisser */
+html.lang-swap .sheet__panel, html.lang-swap .sheet__scrim { transition: none !important; }

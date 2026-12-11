@@ -80,8 +80,13 @@ export function AnnounceBar() {
 /* ================= Choix de la langue ================= */
 export function LangSwitch({ className = '', onPick }) {
   const lang = useLang();
-  // change la langue, puis ferme le menu (petit délai pour voir le changement)
-  const pick = (l) => { setLang(l); if (onPick) setTimeout(onPick, 220); };
+  // depuis le menu : on le ferme d'abord, puis la page change de langue en fondu une fois qu'il a disparu
+  // (sinon on voit deux menus : celui de gauche et celui de droite en arabe)
+  const pick = (l) => {
+    if (!onPick) { setLang(l); return; }
+    onPick();
+    if (l !== lang) setTimeout(() => setLang(l), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 560);
+  };
   return (
     <div className={'lang ' + className} role="group" aria-label={t('Langue')}>
       <button type="button" lang="fr" className={lang === 'fr' ? 'is-on' : ''} aria-pressed={lang === 'fr'} onClick={() => pick('fr')}>FR</button>
