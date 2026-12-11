@@ -79,9 +79,14 @@ export function Home() {
       </section>
 
       <section className="banner" aria-label="SKIN1004 Madagascar Centella">
-        <Link to="/produit/madagascar-centella-teca-soothing-toner-210-ml" className="banner__link">
-          <img src={img("banner-skin1004.webp")} width="1672" height="941" loading="lazy" decoding="async" alt="SKIN1004 Madagascar Centella Teca Soothing Toner : apaisement, hydratation, éclat naturel" />
-        </Link>
+        <div className="banner__inner">
+          <Link to="/produit/madagascar-centella-teca-soothing-toner-210-ml" className="banner__link" tabIndex={-1} aria-hidden="true">
+            <img src={img("banner-skin1004.webp")} width="1672" height="941" loading="lazy" decoding="async" alt="" />
+          </Link>
+          <div className="banner__cta">
+            <GlassButton to="/produit/madagascar-centella-teca-soothing-toner-210-ml" variant="light" size="md" label="Découvrir le SKIN1004 Teca Soothing Toner">Découvrir <Icon name="arrow" size={17} /></GlassButton>
+          </div>
+        </div>
       </section>
 
       <section className="section faq" aria-labelledby="t-faq">
