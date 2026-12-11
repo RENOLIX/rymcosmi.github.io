@@ -893,10 +893,30 @@ a.add-btn { display: inline-flex; align-items: center; justify-content: center; 
    élargissait toute la fiche produit et décalait la page vers la droite) */
 body { overflow-x: clip; }
 .product__main > *, .buy > *, .buy__actions > *, .grid > *, .page > * { min-width: 0; }
-.buy__actions { flex-wrap: wrap; }
-.buy__actions .glass-btn { flex: 1 1 200px; min-width: 0; }
 .glass-btn .glass-surface__content { white-space: normal; text-align: center; line-height: 1.2; }
 @media (max-width: 640px) {
   .glass-btn--lg .glass-surface--css .glass-surface__content { padding: 0 18px; }
   .glass-btn .glass-surface__content, .glass-btn--lg .glass-surface__content { font-size: 12.5px; letter-spacing: .03em; }
 }
+
+/* ============================================================
+   Bloc d'achat propre : quantité + « Ajouter » sur une seule ligne, même hauteur,
+   « Commander maintenant » en dessous. Options en pastilles nettes.
+   ============================================================ */
+.buy__actions, .buy__actions:is(*) { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: stretch; gap: 10px; margin: 22px 0 10px; }
+.buy__actions .qty { height: 54px; flex: none; align-self: auto; }
+.buy__actions .qty button { width: 42px; }
+.buy__actions .glass-btn { flex: 1 1 0; min-width: 0; height: 54px; }
+.buy .glass-btn .glass-surface--css { height: 54px !important; }
+.buy > .glass-btn { width: 100%; }
+@media (max-width: 520px) { .buy__actions { flex-direction: row; } }
+
+.options { gap: 12px; margin: 18px 0 4px; }
+.options__label { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: #14110e; }
+.options__label strong { font-weight: 400; text-transform: none; letter-spacing: 0; }
+.options__list { display: flex; flex-wrap: wrap; gap: 8px; }
+.option, .option.is-on { flex-direction: row; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: #fff; color: #14110e; font-size: 14px; font-weight: 500; box-shadow: none; }
+.option small, .option.is-on small { font-size: 12.5px; color: var(--ink-3); font-weight: 400; }
+.option:hover { border-color: #14110e; }
+.option.is-on { border-color: #14110e; box-shadow: inset 0 0 0 1px #14110e; font-weight: 700; }
+.option.is-on small { color: #14110e; }

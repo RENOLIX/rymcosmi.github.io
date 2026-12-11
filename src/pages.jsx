@@ -245,7 +245,7 @@ export function ProductPage({ slug }) {
               <div className="options__list">
                 {p.variants.map(([t, pr], k) => (
                   <button key={t + k} type="button" role="radio" aria-checked={k === opt} className={'option' + (k === opt ? ' is-on' : '')} onClick={() => setOpt(k)}>
-                    {t}{pr !== p.variants[0][1] ? <small>{fmt(pr)}</small> : null}
+                    <span>{t}</span><small>{fmt(pr)}</small>
                   </button>
                 ))}
               </div>
@@ -254,7 +254,7 @@ export function ProductPage({ slug }) {
 
           <div className="buy__actions">
             <QtyStepper value={qty} onChange={setQty} />
-            <GlassButton variant="rose" size="lg" block onClick={() => buy(false)}>Ajouter au panier · {fmt(price * qty)}</GlassButton>
+            <GlassButton variant="rose" size="lg" block onClick={() => buy(false)}>Ajouter au panier <Icon name="bag" size={18} /></GlassButton>
           </div>
           <GlassButton variant="light" size="lg" block onClick={() => buy(true)}>Commander maintenant <Icon name="arrow" size={19} /></GlassButton>
 
