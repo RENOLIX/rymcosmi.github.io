@@ -927,7 +927,7 @@ body { overflow-x: clip; }
 .hero--photo { padding: 0; background: #fff; }
 .hero--photo .hero__photo { display: block; }
 .hero--photo picture, .hero--photo img { display: block; width: 100%; height: auto; }
-.hero--photo img { max-height: calc(100svh - 110px); object-fit: cover; object-position: center 35%; }
+.hero--photo img { max-height: none; }
 @media (max-width: 760px) { .hero--photo img { max-height: none; } }
 
 /* ===== Bande des marques : logos seuls, sans cadre rond ===== */
