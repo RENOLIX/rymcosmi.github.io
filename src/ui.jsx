@@ -181,16 +181,6 @@ export function MenuDrawer({ open, onClose }) {
           </a>
         ))}
       </nav>
-      <p className="menu__title">Nos soins</p>
-      <div className="menu__products">
-        {PRODUCTS.map((p) => (
-          <a key={p.slug} href="#" className={`menu__product tint-${p.tint}`} onClick={(e) => { e.preventDefault(); nav(`/produit/${p.slug}`); }}>
-            <span className="menu__thumb"><img src={img(p.image)} alt="" width="64" height="64" loading="lazy" /></span>
-            <span><strong>{p.brand}</strong>{p.short}</span>
-            <em>{fmt(p.price)}</em>
-          </a>
-        ))}
-      </div>
       <div className="menu__contact">
         <a href={waLink('Bonjour Rzm Beauty, j’ai une question sur un soin.')} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={20} />WhatsApp</a>
         <a href={`https://instagram.com/${SHOP.instagram}`} target="_blank" rel="noreferrer"><Icon name="instagram" size={20} />Instagram</a>
@@ -238,8 +228,8 @@ export function EmptyCart({ onClose }) {
     <div className="empty">
       <span className="empty__icon"><Icon name="bag" size={30} /></span>
       <h3>Votre panier est vide</h3>
-      <p>Trois soins coréens, choisis un par un pour des résultats visibles.</p>
-      <GlassButton to="/boutique" variant="rose" onClick={onClose}>Découvrir les soins <Icon name="arrow" size={18} /></GlassButton>
+      <p>Soins coréens, dermocosmétique et maquillage originaux vous attendent.</p>
+      <GlassButton to="/boutique" variant="rose" onClick={onClose}>Voir la boutique <Icon name="arrow" size={18} /></GlassButton>
     </div>
   );
 }
@@ -247,7 +237,7 @@ export function EmptyCart({ onClose }) {
 export function CartDrawer() {
   const { drawer, setDrawer, lines, subtotal, count } = useStore();
   const close = () => setDrawer(false);
-  const missing = PRODUCTS.filter((p) => !lines.some((l) => l.slug === p.slug));
+  const missing = PRODUCTS.filter((p) => !lines.some((l) => l.slug === p.slug)).slice(0, 3);
   const { add } = useStore();
   return (
     <Sheet open={drawer} onClose={close} side="right" label="Panier" className="cart">
@@ -260,7 +250,7 @@ export function CartDrawer() {
           <ul className="cart__lines">{lines.map((l) => <CartLine key={l.slug} line={l} compact />)}</ul>
           {missing.length > 0 && (
             <div className="cart__upsell">
-              <p>Complétez votre routine</p>
+              <p>Vous aimerez aussi</p>
               {missing.map((p) => (
                 <div key={p.slug} className="upsell">
                   <span className={`upsell__img tint-${p.tint}`}><img src={img(p.image)} alt="" width="52" height="52" /></span>
@@ -340,29 +330,21 @@ export function BrandMarquee({ brands, reverse = false, label = 'Marques' }) {
   );
 }
 
-/* ================= Carte produit ================= */
-export function ProductCard({ p, index = 0, eager = false }) {
+/* ================= Carte produit (même construction que Cosmoplus) ================= */
+export function ProductCard({ p, eager = false }) {
   const { add, notify } = useStore();
   return (
-    <Reveal delay={(index % 3) * 90} className="card">
+    <Reveal className="card">
       <Link to={`/produit/${p.slug}`} className="card__media" aria-label={`${p.brand} ${p.name}`}>
-        <img src={img(p.image)} alt={`${p.brand} ${p.name}, ${p.volume}`} width="1000" height="1000" loading={eager ? 'eager' : 'lazy'} decoding="async" />
-        <span className="card__cta" aria-hidden="true">
-          <GlassSurface width="100%" height="100%" borderRadius={24} distortionScale={-180} displace={0.5} backgroundOpacity={0.3}>
-            <span className="card__cta-label">Voir le soin <Icon name="arrow" size={16} /></span>
-          </GlassSurface>
-        </span>
+        <img src={img(p.image)} alt={`${p.brand} ${p.name}, ${p.volume}`} width="1000" height="1000" loading={eager ? "eager" : "lazy"} decoding="async" />
       </Link>
       <div className="card__info">
+        <strong className="price">{fmt(p.price)}</strong>
         <p className="card__brand">{p.brand}</p>
         <h3 className="card__name"><Link to={`/produit/${p.slug}`}>{p.name}</Link></h3>
-        <p className="card__short">{p.short} · {p.volume}</p>
-        <div className="card__buy">
-          <strong className="price">{fmt(p.price)}</strong>
-          <button className="add-btn" onClick={() => { add(p.slug); notify(`${p.brand} ajouté au panier`); }} aria-label={`Ajouter ${p.brand} ${p.name} au panier`}>
-            <span>Ajouter au panier</span>
-          </button>
-        </div>
+        <button className="add-btn" onClick={() => { add(p.slug); notify(`${p.brand} ajouté au panier`); }} aria-label={`Ajouter ${p.brand} ${p.name} au panier`}>
+          Ajouter au panier
+        </button>
       </div>
     </Reveal>
   );
@@ -420,7 +402,7 @@ export function Footer() {
       <div className="footer__top">
         <div className="footer__brand">
           <Link to="/" aria-label="Accueil"><Logo gold className="footer__logo" /></Link>
-          <p>Soins coréens originaux, choisis pour des résultats visibles et livrés partout en Algérie.</p>
+          <p>Soins coréens, dermocosmétique et maquillage originaux, livrés partout en Algérie.</p>
           <div className="footer__social">
             <a href={`https://instagram.com/${SHOP.instagram}`} target="_blank" rel="noreferrer" aria-label="Instagram"><Icon name="instagram" size={20} /></a>
             <a href={`https://tiktok.com/@${SHOP.tiktok}`} target="_blank" rel="noreferrer" aria-label="TikTok"><Icon name="tiktok" size={20} /></a>
@@ -429,8 +411,11 @@ export function Footer() {
         </div>
         <div className="footer__col">
           <h4>Boutique</h4>
-          <Link to="/boutique">Tous les soins</Link>
-          {PRODUCTS.map((p) => <Link key={p.slug} to={`/produit/${p.slug}`}>{p.brand} {p.type}</Link>)}
+          <Link to="/boutique">Tous les produits</Link>
+          <Link to="/boutique?soin=rougeurs">Rougeurs</Link>
+          <Link to="/boutique?soin=imperfections">Imperfections</Link>
+          <Link to="/boutique?soin=fermete">Anti-âge</Link>
+          <Link to="/boutique?soin=hydratation">Hydratation</Link>
         </div>
         <div className="footer__col">
           <h4>Aide</h4>

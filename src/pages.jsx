@@ -2,58 +2,53 @@ import { useEffect, useMemo, useState } from 'react';
 import Icon from './Icon.jsx';
 import Combobox from './Combobox.jsx';
 import {
-  BRANDS_KBEAUTY, BRANDS_PHARMA, CONCERNS, DELIVERY_MODES, FAQ, findProduct, fmt, img, pad, PRODUCTS, ROUTINE, SHOP, waLink, WILAYAS, wilayaByCode
+  BRANDS_KBEAUTY, CONCERNS, DELIVERY_MODES, FAQ, findProduct, fmt, img, pad, PRODUCTS, SHOP, waLink, WILAYAS, wilayaByCode
 } from './data.js';
 import { getOrder, go, Link, newOrderNumber, saveOrder, useRoute, useStore } from './store.jsx';
 import {
-  Accordion, BrandMarquee, CartLine, EmptyCart, GlassButton, ProductCard, Promises, QtyStepper, Reveal
+  Accordion, BrandMarquee, CartLine, EmptyCart, GlassButton, ProductCard, Promises, QtyStepper
 } from './ui.jsx';
 
 function useTitle(title, description) {
   useEffect(() => {
-    document.title = title ? `${title} | ${SHOP.fullName}` : `${SHOP.fullName} | Soins coréens originaux en Algérie`;
+    document.title = title ? `${title} | ${SHOP.fullName}` : `${SHOP.fullName} | Cosmétiques originaux en Algérie`;
     if (description) document.querySelector('meta[name="description"]')?.setAttribute('content', description);
   }, [title, description]);
 }
 
-const routineProducts = ROUTINE.map(findProduct);
-const routineTotal = routineProducts.reduce((s, p) => s + p.price, 0);
-
 /* ================================================================ Accueil */
+const NEEDS = [
+  ['rougeurs', 'drop'], ['imperfections', 'sparkle'], ['fermete', 'clock'],
+  ['eclat', 'sparkle'], ['apaisement', 'leaf'], ['hydratation', 'drop']
+];
+
 export function Home() {
-  useTitle(null, 'Rzm Beauty : soins coréens originaux Anua, numbuzin et Dr.Althea. Paiement à la livraison dans les 58 wilayas.');
-  const { add, notify } = useStore();
-  const addRoutine = () => {
-    ROUTINE.forEach((slug, k) => add(slug, 1, { open: k === ROUTINE.length - 1 }));
-    notify('La routine complète est dans votre panier');
-  };
+  useTitle(null, 'Rzm Beauty : soins coréens et dermocosmétique originaux. Paiement à la livraison dans les 58 wilayas.');
   return (
     <>
       <section className="hero">
         <div className="hero__glow" aria-hidden="true"><i /><i /><i /><i /></div>
         <div className="hero__inner">
           <div className="hero__copy">
-            <h1 className="hero__title">La K-beauty <em>originale</em>, livrée chez vous.</h1>
+            <h1 className="hero__title">La beauté <em>originale</em>, livrée chez vous.</h1>
             <p className="hero__lead">
-              Un sérum anti-rougeurs, une essence liftante, un gel-crème réparateur. Trois soins coréens authentiques,
-              payés à la livraison dans les 58 wilayas.
+              Soins coréens, dermocosmétique et maquillage, sélectionnés pour leur efficacité.
+              Paiement à la livraison dans les 58 wilayas.
             </p>
             <div className="hero__ctas">
-              <GlassButton to="/boutique" variant="rose" size="lg">Découvrir les soins <Icon name="arrow" size={19} /></GlassButton>
-              <GlassButton to="/#routine" variant="light" size="lg" onClick={(e) => { e.preventDefault(); document.getElementById('routine')?.scrollIntoView({ behavior: 'smooth' }); }}>
-                Ma routine en 3 gestes
-              </GlassButton>
+              <GlassButton to="/boutique" variant="rose" size="lg">Voir la boutique <Icon name="arrow" size={19} /></GlassButton>
+              <GlassButton to="/contact" variant="light" size="lg">Demander un conseil</GlassButton>
             </div>
             <ul className="hero__proof">
               <li><Icon name="cash" size={18} />Paiement à la livraison</li>
-              <li><Icon name="shield" size={18} />Originaux, scellés</li>
+              <li><Icon name="shield" size={18} />Produits originaux</li>
             </ul>
           </div>
           <div className="hero__stage">
-            {PRODUCTS.map((p, k) => (
-              <Link key={p.slug} to={`/produit/${p.slug}`} className={`arch arch--${k} tint-${p.tint}`} style={{ '--k': k }} aria-label={`${p.brand} ${p.name}, ${fmt(p.price)}`}>
+            {PRODUCTS.slice(0, 3).map((p, k) => (
+              <Link key={p.slug} to={`/produit/${p.slug}`} className={`arch arch--${k}`} style={{ '--k': k }} aria-label={`${p.brand} ${p.name}`}>
                 <span className="arch__frame"><img src={img(p.imageTall)} alt="" width="1000" height="1000" fetchPriority={k === 1 ? 'high' : undefined} /></span>
-                <span className="arch__tag"><strong>{p.brand}</strong>{fmt(p.price)}</span>
+                <span className="arch__tag"><strong>{p.brand}</strong></span>
               </Link>
             ))}
           </div>
@@ -62,67 +57,32 @@ export function Home() {
 
       <section className="brands" aria-label="Nos marques">
         <BrandMarquee brands={BRANDS_KBEAUTY} label="Marques coréennes" />
-        <BrandMarquee brands={BRANDS_PHARMA} reverse label="Marques de dermocosmétique" />
       </section>
 
       <section className="section promises-band"><Promises /></section>
 
-      <section className="section" aria-labelledby="t-soins">
+      <section className="section" aria-labelledby="t-besoin">
+        <div className="section__head"><h2 id="t-besoin" className="h2">Acheter par besoin</h2></div>
+        <ul className="needs">
+          {NEEDS.map(([key, icon]) => (
+            <li key={key}>
+              <Link to={`/boutique?soin=${key}`}>
+                <Icon name={icon} size={22} />
+                <span>{CONCERNS[key].label}</span>
+                <Icon name="arrow" size={18} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="section" aria-labelledby="t-new">
         <div className="section__head">
-          <h2 id="t-soins" className="h2">Nos soins signature</h2>
+          <h2 id="t-new" className="h2">Nouveautés</h2>
           <Link to="/boutique" className="more-link">Toute la boutique <Icon name="arrow" size={18} /></Link>
         </div>
         <div className="grid">
-          {PRODUCTS.map((p, k) => <ProductCard key={p.slug} p={p} index={k} />)}
-        </div>
-      </section>
-
-      <section className="section concerns" aria-labelledby="t-peau">
-        <h2 id="t-peau" className="h2 h2--center">Votre peau, votre soin</h2>
-        <p className="section__lead">Choisissez la préoccupation qui vous ressemble. Chaque soin cible un besoin précis, avec des actifs dosés pour des résultats visibles.</p>
-        <div className="concerns__list">
-          {[
-            ['Rougeurs et imperfections', 'Acide azélaïque 10 %', PRODUCTS[0]],
-            ['Rides et perte de fermeté', 'NAD+ et peptides', PRODUCTS[1]],
-            ['Peau sensibilisée, déshydratée', 'Formule 3-4-5 apaisante', PRODUCTS[2]]
-          ].map(([title, active, p], k) => (
-            <Reveal key={p.slug} delay={k * 90} className={`concern tint-${p.tint}`}>
-              <Link to={`/produit/${p.slug}`} className="concern__link">
-                <span className="concern__text">
-                  <span className="concern__title">{title}</span>
-                  <span className="concern__product">{p.brand} {p.name}</span>
-                  <span className="concern__go">Voir le soin <Icon name="arrow" size={18} /></span>
-                </span>
-                <img src={img(p.imageTall)} alt="" loading="lazy" decoding="async" />
-              </Link>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      <section className="section routine" id="routine" aria-labelledby="t-routine">
-        <div className="routine__panel">
-          <div className="routine__intro">
-            <h2 id="t-routine" className="h2">La routine en trois gestes</h2>
-            <p>Du plus léger au plus riche : le sérum traite, l’essence raffermit, la crème scelle et répare. Matin et soir, cinq minutes suffisent.</p>
-            <div className="routine__buy">
-              <div className="routine__price"><span>Les trois soins</span><strong>{fmt(routineTotal)}</strong></div>
-              <GlassButton variant="rose" size="lg" onClick={addRoutine}>Ajouter la routine <Icon name="bag" size={19} /></GlassButton>
-            </div>
-          </div>
-          <ol className="routine__steps">
-            {routineProducts.map((p, k) => (
-              <Reveal as="li" key={p.slug} delay={k * 110} className={`step tint-${p.tint}`}>
-                <span className="step__n">{k + 1}</span>
-                <Link to={`/produit/${p.slug}`} className="step__img"><img src={img(p.image)} alt={`${p.brand} ${p.name}`} loading="lazy" width="1000" height="1000" /></Link>
-                <span className="step__txt">
-                  <strong>{p.type}</strong>
-                  <span>{p.brand} · {p.short}</span>
-                  <em>{fmt(p.price)}</em>
-                </span>
-              </Reveal>
-            ))}
-          </ol>
+          {PRODUCTS.slice(0, 8).map((p, k) => <ProductCard key={p.slug} p={p} index={k} />)}
         </div>
       </section>
 
@@ -136,7 +96,6 @@ export function Home() {
         </div>
         <Accordion items={FAQ} />
       </section>
-
     </>
   );
 }
@@ -147,7 +106,7 @@ export function Shop() {
   const soin = query.get('soin') || 'tous';
   const [sort, setSort] = useState('pop');
   const label = soin !== 'tous' && CONCERNS[soin] ? CONCERNS[soin].label : null;
-  useTitle(label ? `Soins ${label.toLowerCase()}` : 'Boutique', 'Tous les soins coréens Rzm Beauty : Anua, numbuzin, Dr.Althea.');
+  useTitle(label ? `Soins ${label.toLowerCase()}` : 'Boutique', 'Tous les produits Rzm Beauty : soins coréens, dermocosmétique, maquillage.');
   const list = useMemo(() => {
     const l = PRODUCTS.filter((p) => soin === 'tous' || p.concerns.includes(soin));
     if (sort === 'asc') return [...l].sort((a, b) => a.price - b.price);
@@ -158,8 +117,8 @@ export function Shop() {
     <div className="page">
       <nav className="crumbs" aria-label="Fil d’Ariane"><Link to="/">Accueil</Link><Icon name="chevron" size={14} /><span>Boutique</span></nav>
       <header className="page__head">
-        <h1 className="h1">{label ? `Soins ${label.toLowerCase()}` : 'Tous nos soins'}</h1>
-        <p>Des soins coréens originaux, choisis pour leur efficacité. Paiement à la livraison partout en Algérie.</p>
+        <h1 className="h1">{label ? `Soins ${label.toLowerCase()}` : 'Tous nos produits'}</h1>
+        <p>Soins, dermocosmétique et maquillage originaux. Paiement à la livraison partout en Algérie.</p>
       </header>
       <div className="toolbar">
         <div className="chips" role="group" aria-label="Filtrer par préoccupation">
@@ -177,7 +136,7 @@ export function Shop() {
           <Icon name="chevronDown" size={16} />
         </label>
       </div>
-      <p className="count">{list.length} soin{list.length > 1 ? 's' : ''}</p>
+      <p className="count">{list.length} produit{list.length > 1 ? 's' : ''}</p>
       {list.length ? (
         <div className="grid">{list.map((p, k) => <ProductCard key={p.slug} p={p} index={k} eager={k < 3} />)}</div>
       ) : (
@@ -292,7 +251,7 @@ export function ProductPage({ slug }) {
       </section>
 
       <section className="section" aria-labelledby="t-complete">
-        <div className="section__head"><h2 id="t-complete" className="h2">Complétez la routine</h2></div>
+        <div className="section__head"><h2 id="t-complete" className="h2">Vous aimerez aussi</h2></div>
         <div className="grid grid--2">{others.map((x, k) => <ProductCard key={x.slug} p={x} index={k} />)}</div>
       </section>
 
@@ -686,7 +645,7 @@ export function NotFound() {
   return (
     <div className="page thanks">
       <h1 className="h1">Cette page n’existe pas</h1>
-      <p className="thanks__lead">Le lien est peut-être ancien. Nos soins, eux, sont toujours là.</p>
+      <p className="thanks__lead">Le lien est peut-être ancien. Nos produits, eux, sont toujours là.</p>
       <GlassButton to="/boutique" variant="rose">Voir la boutique <Icon name="arrow" size={18} /></GlassButton>
     </div>
   );
