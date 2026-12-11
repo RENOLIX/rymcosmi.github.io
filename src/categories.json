@@ -684,5 +684,43 @@
     "label": "Homme"
    }
   ]
+ },
+ {
+  "slug": "mode",
+  "label": "Mode",
+  "children": [
+   {
+    "slug": "mode-vetements",
+    "label": "Vêtements"
+   },
+   {
+    "slug": "mode-hijab",
+    "label": "Hijab"
+   },
+   {
+    "slug": "mode-burkini",
+    "label": "Burkini"
+   },
+   {
+    "slug": "mode-priere",
+    "label": "Tenue de prière"
+   },
+   {
+    "slug": "mode-chaussures",
+    "label": "Chaussures"
+   },
+   {
+    "slug": "mode-bijoux",
+    "label": "Bijoux"
+   },
+   {
+    "slug": "mode-pyjamas",
+    "label": "Pyjamas & lingerie"
+   },
+   {
+    "slug": "mode-sacs",
+    "label": "Sacs"
+   }
+  ]
  }
 ]

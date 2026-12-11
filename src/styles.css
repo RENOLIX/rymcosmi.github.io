@@ -861,3 +861,25 @@ html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
 .marquee__track { will-change: transform; }
 .card__media img, .arch__frame img { backface-visibility: hidden; }
+
+/* Catalogue complet : options, description, pagination */
+.options { display: grid; gap: 10px; margin: 4px 0 6px; }
+.options__label { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-2); }
+.options__label strong { color: #14110e; }
+.options__list { display: flex; flex-wrap: wrap; gap: 8px; }
+.option { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 14px; border-radius: 4px; border: 1px solid var(--line); background: #fff; font-size: 13.5px; font-weight: 500; color: #14110e; transition: border-color .2s, background .2s; }
+.option small { font-size: 11.5px; color: var(--ink-2); }
+.option:hover { border-color: #14110e; }
+.option.is-on { border-color: #14110e; background: #14110e; color: #fff; }
+.option.is-on small { color: rgba(255, 255, 255, .75); }
+.desc { max-width: 760px; }
+.desc .h2 { margin-bottom: 14px; }
+.desc p { margin: 0 0 10px; font-size: 15px; line-height: 1.7; color: var(--ink-2); unicode-bidi: plaintext; }
+.desc p[dir="rtl"], .desc p:lang(ar) { text-align: right; }
+.desc__wait { opacity: .6; }
+.more { display: grid; justify-items: center; gap: 12px; margin-top: 40px; }
+.more p { font-size: 13px; color: var(--ink-2); }
+.more__btn { height: 48px; padding: 0 34px; border-radius: 4px; border: 1px solid #14110e; background: #fff; color: #14110e; font-weight: 700; font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; transition: background .2s, color .2s; }
+.more__btn:hover { background: #14110e; color: #fff; }
+a.add-btn { display: inline-flex; align-items: center; justify-content: center; color: #fff; text-transform: uppercase; }
+.card__media img { object-fit: contain; }

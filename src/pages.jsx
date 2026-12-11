@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Icon from './Icon.jsx';
 import Combobox from './Combobox.jsx';
 import {
-  BRANDS_KBEAUTY, CATEGORIES, CONCERNS, findCategory, inCategory, DELIVERY_MODES, FAQ, findProduct, fmt, img, pad, PRODUCTS, SHOP, waLink, WILAYAS, wilayaByCode
+  BASE, BRANDS_KBEAUTY, CATEGORIES, CONCERNS, findCategory, inCategory, DELIVERY_MODES, FAQ, findProduct, fmt, img, pad, PRODUCTS, SHOP, waLink, WILAYAS, wilayaByCode
 } from './data.js';
 import { getOrder, go, Link, newOrderNumber, saveOrder, useRoute, useStore } from './store.jsx';
 import {
@@ -76,7 +76,7 @@ export function Home() {
           <Link to="/boutique" className="more-link">Toute la boutique <Icon name="arrow" size={18} /></Link>
         </div>
         <div className="grid">
-          {PRODUCTS.slice(0, 8).map((p, k) => <ProductCard key={p.slug} p={p} index={k} />)}
+          {PRODUCTS.slice(3, 11).map((p, k) => <ProductCard key={p.slug} p={p} index={k} />)}
         </div>
       </section>
 
@@ -100,11 +100,13 @@ export function Shop() {
   const soin = query.get('soin') || 'tous';
   const cat = findCategory(query.get('cat') || '');
   const [sort, setSort] = useState('pop');
+  const [limit, setLimit] = useState(24);
+  useEffect(() => { setLimit(24); }, [cat?.slug, soin, sort]);
   const label = cat ? cat.label : soin !== 'tous' && CONCERNS[soin] ? `Soins ${CONCERNS[soin].label.toLowerCase()}` : null;
   const subs = cat ? (cat.children || (cat.parents.length ? cat.parents[cat.parents.length - 1].children : null)) : CATEGORIES;
   useTitle(label || 'Boutique', 'Tous les produits Rzm Beauty : soins coréens, dermocosmétique, maquillage.');
   const list = useMemo(() => {
-    const l = PRODUCTS.filter((p) => (cat ? inCategory(p, cat.slug) : true) && (soin === 'tous' || p.concerns.includes(soin)));
+    const l = PRODUCTS.filter((p) => (cat ? inCategory(p, cat.slug) : true) && (soin === 'tous' || (p.concerns || []).includes(soin)));
     if (sort === 'asc') return [...l].sort((a, b) => a.price - b.price);
     if (sort === 'desc') return [...l].sort((a, b) => b.price - a.price);
     return l;
@@ -135,7 +137,15 @@ export function Shop() {
       </div>
       <p className="count">{list.length} produit{list.length > 1 ? 's' : ''}</p>
       {list.length ? (
-        <div className="grid">{list.map((p, k) => <ProductCard key={p.slug} p={p} index={k} eager={k < 3} />)}</div>
+        <>
+          <div className="grid">{list.slice(0, limit).map((p, k) => <ProductCard key={p.slug} p={p} index={k} eager={k < 4} />)}</div>
+          {list.length > limit && (
+            <div className="more">
+              <p>{limit} sur {list.length} produits</p>
+              <button type="button" className="more__btn" onClick={() => setLimit((n) => n + 24)}>Voir plus de produits</button>
+            </div>
+          )}
+        </>
       ) : (
         <div className="empty"><h3>Bientôt disponible</h3><p>Les produits de cette catégorie arrivent très vite.</p><Link to="/boutique" className="more-link">Voir tous les produits <Icon name="arrow" size={18} /></Link></div>
       )}
@@ -167,14 +177,29 @@ function DeliveryEstimate() {
   );
 }
 
+function useDescription(p) {
+  const [d, setD] = useState(null);
+  useEffect(() => {
+    setD(null);
+    if (!p?.imported) return undefined;
+    let live = true;
+    fetch(`${BASE}catalog/${p.file}.json`).then((r) => (r.ok ? r.json() : { d: [] })).then((j) => live && setD(j.d || [])).catch(() => live && setD([]));
+    return () => { live = false; };
+  }, [p?.slug]);
+  return d;
+}
+
 export function ProductPage({ slug }) {
   const p = findProduct(slug);
   const { add, notify } = useStore();
   const [qty, setQty] = useState(1);
   const [view, setView] = useState(0);
+  const [opt, setOpt] = useState(0);
   const [stuck, setStuck] = useState(false);
-  useTitle(p ? `${p.brand} ${p.name}` : 'Produit introuvable', p ? `${p.brand} ${p.name} ${p.volume} : ${p.short}. ${fmt(p.price)}, paiement à la livraison.` : undefined);
-  useEffect(() => { setQty(1); setView(0); }, [slug]);
+  const desc = useDescription(p);
+  const title = p ? `${p.brand} ${p.name}`.trim() : 'Produit introuvable';
+  useTitle(title, p ? `${title}${p.volume ? ' ' + p.volume : ''} : ${fmt(p.price)}, paiement à la livraison dans les 58 wilayas.` : undefined);
+  useEffect(() => { setQty(1); setView(0); setOpt(0); }, [slug]);
   useEffect(() => {
     const el = document.getElementById('buy-box');
     if (!el || !('IntersectionObserver' in window)) return undefined;
@@ -182,51 +207,76 @@ export function ProductPage({ slug }) {
     io.observe(el);
     return () => io.disconnect();
   }, [slug]);
+  const others = useMemo(() => {
+    if (!p) return [];
+    const main = (p.categories || [])[0];
+    const same = PRODUCTS.filter((x) => x.slug !== p.slug && main && x.categories?.includes(main));
+    const pool = same.length >= 4 ? same : PRODUCTS.filter((x) => x.slug !== p.slug && (x.brand === p.brand || x.categories?.some((c) => p.categories?.includes(c))));
+    return pool.slice(0, 8);
+  }, [p?.slug]);
   if (!p) return <NotFound />;
-  const others = PRODUCTS.filter((x) => x.slug !== p.slug);
-  const views = [p.image, p.imageTall];
+  const views = p.images || [p.image, p.imageTall];
+  const price = p.variants ? p.variants[opt][1] : p.price;
+  const id = p.variants ? `${p.slug}~${opt}` : p.slug;
+  const main = findCategory((p.categories || [])[0] || '');
   const buy = (now = false) => {
-    add(p.slug, qty, { open: !now });
+    add(id, qty, { open: !now });
     if (now) go('/commande');
-    else notify(`${qty} × ${p.brand} ajouté${qty > 1 ? 's' : ''} au panier`);
+    else notify(`${qty} × ${p.brand || p.name} ajouté${qty > 1 ? 's' : ''} au panier`);
   };
 
   return (
-    <div className={`page product tint-${p.tint}`}>
+    <div className="page product">
       <nav className="crumbs" aria-label="Fil d’Ariane">
         <Link to="/">Accueil</Link><Icon name="chevron" size={14} />
         <Link to="/boutique">Boutique</Link><Icon name="chevron" size={14} />
-        <span>{p.brand}</span>
+        {main ? <><Link to={`/boutique?cat=${main.slug}`}>{main.label}</Link><Icon name="chevron" size={14} /></> : null}
+        <span>{p.brand || p.name}</span>
       </nav>
       <div className="product__main">
         <div className="gallery">
-          <div className={`gallery__stage tint-${p.tint}`}>
+          <div className="gallery__stage">
             {views.map((v, k) => (
-              <img key={v} src={img(v)} alt={k === 0 ? `${p.brand} ${p.name}, ${p.volume}` : ''} className={k === view ? 'is-on' : ''} width="1000" height="1000" fetchPriority={k === 0 ? 'high' : undefined} />
+              <img key={v} src={img(v)} alt={k === 0 ? title : ''} className={k === view ? 'is-on' : ''} width="1000" height="1000" fetchPriority={k === 0 ? 'high' : undefined} loading={k === 0 ? 'eager' : 'lazy'} />
             ))}
           </div>
-          <div className="gallery__thumbs" role="group" aria-label="Photos du produit">
-            {views.map((v, k) => (
-              <button key={v} className={`tint-${p.tint}` + (k === view ? ' is-on' : '')} onClick={() => setView(k)} aria-label={`Photo ${k + 1}`} aria-pressed={k === view}>
-                <img src={img(v)} alt="" width="80" height="80" />
-              </button>
-            ))}
-          </div>
+          {views.length > 1 && (
+            <div className="gallery__thumbs" role="group" aria-label="Photos du produit">
+              {views.map((v, k) => (
+                <button key={v} className={k === view ? 'is-on' : ''} onClick={() => setView(k)} aria-label={`Photo ${k + 1}`} aria-pressed={k === view}>
+                  <img src={img(v)} alt="" width="80" height="80" loading="lazy" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="buy" id="buy-box">
-          <p className="buy__brand">{p.brand}</p>
+          {p.brand && <p className="buy__brand">{p.brand}</p>}
           <h1 className="buy__name">{p.name}</h1>
-          <p className="buy__short">{p.short} · {p.volume}</p>
+          {(p.short || p.volume) && <p className="buy__short">{[p.short, p.volume].filter(Boolean).join(' · ')}</p>}
           <div className="buy__price">
-            <strong>{fmt(p.price)}</strong>
+            <strong>{fmt(price)}</strong>
             <span className="stock"><Icon name="check" size={16} />En stock</span>
           </div>
-          <p className="buy__hook">{p.hook}</p>
+          {p.hook && <p className="buy__hook">{p.hook}</p>}
+
+          {p.variants && (
+            <div className="options" role="radiogroup" aria-label="Choisir une option">
+              <p className="options__label">Option : <strong>{p.variants[opt][0]}</strong></p>
+              <div className="options__list">
+                {p.variants.map(([t, pr], k) => (
+                  <button key={t + k} type="button" role="radio" aria-checked={k === opt} className={'option' + (k === opt ? ' is-on' : '')} onClick={() => setOpt(k)}>
+                    {t}{pr !== p.variants[0][1] ? <small>{fmt(pr)}</small> : null}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="buy__actions">
             <QtyStepper value={qty} onChange={setQty} />
-            <GlassButton variant="rose" size="lg" block onClick={() => buy(false)}>Ajouter au panier · {fmt(p.price * qty)}</GlassButton>
+            <GlassButton variant="rose" size="lg" block onClick={() => buy(false)}>Ajouter au panier · {fmt(price * qty)}</GlassButton>
           </div>
           <GlassButton variant="light" size="lg" block onClick={() => buy(true)}>Commander maintenant <Icon name="arrow" size={19} /></GlassButton>
 
@@ -236,25 +286,34 @@ export function ProductPage({ slug }) {
       </div>
 
       <section className="details" aria-label="Détails du produit">
-        <Accordion
-          items={[
-            ['Description', <p key="d">{p.description}</p>],
-            ['Bienfaits', <ul key="b" className="ticks">{p.benefits.map((b) => <li key={b}><Icon name="check" size={18} />{b}</li>)}</ul>],
-            ['Actifs clés', <dl key="i" className="actives">{p.ingredients.map(([n, d]) => <div key={n}><dt>{n}</dt><dd>{d}</dd></div>)}</dl>],
-            ['Utilisation', <ol key="u" className="howto">{p.usage.map((u) => <li key={u}>{u}</li>)}</ol>],
-            ['Type de peau', <p key="s">{p.skin}</p>]
-          ]}
-        />
+        {p.imported ? (
+          <div className="desc">
+            <h2 className="h2">Description</h2>
+            {desc === null ? <p className="desc__wait">Chargement…</p> : desc.length ? desc.map((t, k) => <p key={k} dir="auto">{t}</p>) : <p>Produit original, vendu dans son emballage d’origine scellé.</p>}
+          </div>
+        ) : (
+          <Accordion
+            items={[
+              ['Description', <p key="d">{p.description}</p>],
+              ['Bienfaits', <ul key="b" className="ticks">{p.benefits.map((b) => <li key={b}><Icon name="check" size={18} />{b}</li>)}</ul>],
+              ['Actifs clés', <dl key="i" className="actives">{p.ingredients.map(([n, d]) => <div key={n}><dt>{n}</dt><dd>{d}</dd></div>)}</dl>],
+              ['Utilisation', <ol key="u" className="howto">{p.usage.map((u) => <li key={u}>{u}</li>)}</ol>],
+              ['Type de peau', <p key="s">{p.skin}</p>]
+            ]}
+          />
+        )}
       </section>
 
-      <section className="section" aria-labelledby="t-complete">
-        <div className="section__head"><h2 id="t-complete" className="h2">Vous aimerez aussi</h2></div>
-        <div className="grid grid--2">{others.map((x, k) => <ProductCard key={x.slug} p={x} index={k} />)}</div>
-      </section>
+      {others.length > 0 && (
+        <section className="section" aria-labelledby="t-complete">
+          <div className="section__head"><h2 id="t-complete" className="h2">Vous aimerez aussi</h2></div>
+          <div className="grid grid--2">{others.map((x, k) => <ProductCard key={x.slug} p={x} index={k} />)}</div>
+        </section>
+      )}
 
       <div className={'sticky-buy' + (stuck ? ' is-on' : '')} aria-hidden={!stuck}>
-        <span className={`sticky-buy__img tint-${p.tint}`}><img src={img(p.image)} alt="" width="48" height="48" /></span>
-        <span className="sticky-buy__txt"><strong>{p.brand}</strong>{fmt(p.price)}</span>
+        <span className="sticky-buy__img"><img src={img(p.image)} alt="" width="48" height="48" /></span>
+        <span className="sticky-buy__txt"><strong>{p.brand || p.name}</strong>{fmt(price)}</span>
         <button className="sticky-buy__btn" onClick={() => buy(false)} tabIndex={stuck ? 0 : -1}><Icon name="bag" size={18} />Ajouter</button>
       </div>
     </div>

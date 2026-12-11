@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import { BRAND_LINKS, CATEGORIES, CONCERNS, fmt, img, PRODUCTS, SHOP, waLink } from './data.js';
 import { go, Link, useRoute, useStore } from './store.jsx';
@@ -222,14 +222,14 @@ export function CartLine({ line, compact = false }) {
   const p = line.product;
   return (
     <li className={'line' + (compact ? ' line--compact' : '')}>
-      <Link to={`/produit/${p.slug}`} className={`line__img tint-${p.tint}`} onClick={() => setDrawer(false)}>
+      <Link to={`/produit/${p.page || p.slug}`} className="line__img" onClick={() => setDrawer(false)}>
         <img src={img(p.image)} alt={`${p.brand} ${p.name}`} width="96" height="96" loading="lazy" />
       </Link>
       <div className="line__body">
-        <Link to={`/produit/${p.slug}`} className="line__name" onClick={() => setDrawer(false)}>
+        <Link to={`/produit/${p.page || p.slug}`} className="line__name" onClick={() => setDrawer(false)}>
           <span>{p.brand}</span>{p.name}
         </Link>
-        <span className="line__meta">{p.volume} · {fmt(p.price)}</span>
+        <span className="line__meta">{[p.volume, fmt(p.price)].filter(Boolean).join(' · ')}</span>
         <div className="line__row">
           <QtyStepper small value={line.qty} onChange={(q) => setQty(p.slug, q)} label={`Quantité de ${p.brand}`} />
           <button className="line__remove" onClick={() => remove(p.slug)} aria-label={`Retirer ${p.brand} du panier`}><Icon name="trash" size={18} /></button>
@@ -293,6 +293,7 @@ export function CartDrawer() {
 
 /* ================= Recherche ================= */
 const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const SEARCH = PRODUCTS.map((p) => [p, norm([p.brand, p.name, p.short, p.type, p.volume, ...(p.concerns || []).map((c) => CONCERNS[c]?.label), ...(p.ingredients || []).map((i) => i[0])].filter(Boolean).join(' '))]);
 export function SearchPanel({ open, onClose }) {
   const [q, setQ] = useState('');
   const input = useRef(null);
@@ -300,7 +301,11 @@ export function SearchPanel({ open, onClose }) {
   useLockScroll(open);
   useEffect(() => { if (open) { setQ(''); setTimeout(() => input.current?.focus(), 80); } }, [open]);
   const terms = norm(q.trim());
-  const results = PRODUCTS.filter((p) => !terms || norm([p.brand, p.name, p.short, p.type, ...p.concerns.map((c) => CONCERNS[c].label), ...p.ingredients.map((i) => i[0])].join(' ')).includes(terms));
+  const results = useMemo(() => {
+    if (!terms) return PRODUCTS.slice(0, 8);
+    const words = terms.split(/\s+/);
+    return SEARCH.filter(([, t]) => words.every((w) => t.includes(w))).slice(0, 40).map(([p]) => p);
+  }, [terms]);
   return (
     <div className={'search' + (open ? ' is-open' : '')} aria-hidden={!open} inert={!open}>
       <div className="search__scrim" onClick={onClose} />
@@ -314,8 +319,8 @@ export function SearchPanel({ open, onClose }) {
           {results.length === 0 && <p className="search__none">Aucun soin ne correspond à « {q} ». Essayez « sérum », « crème » ou « rides ».</p>}
           {results.map((p) => (
             <a key={p.slug} href="#" className="search__item" onClick={(e) => { e.preventDefault(); onClose(); go(`/produit/${p.slug}`); }}>
-              <span className={`search__img tint-${p.tint}`}><img src={img(p.image)} alt="" width="60" height="60" /></span>
-              <span><strong>{p.brand}</strong> {p.name}<small>{p.short} · {p.volume}</small></span>
+              <span className="search__img"><img src={img(p.image)} alt="" width="60" height="60" loading="lazy" /></span>
+              <span><strong>{p.brand}</strong> {p.name}<small>{[p.short, p.volume].filter(Boolean).join(' · ')}</small></span>
               <em>{fmt(p.price)}</em>
             </a>
           ))}
@@ -353,15 +358,19 @@ export function ProductCard({ p, eager = false }) {
   return (
     <Reveal className="card">
       <Link to={`/produit/${p.slug}`} className="card__media" aria-label={`${p.brand} ${p.name}`}>
-        <img src={img(p.image)} alt={`${p.brand} ${p.name}, ${p.volume}`} width="1000" height="1000" loading={eager ? "eager" : "lazy"} decoding="async" />
+        <img src={img(p.image)} alt={`${p.brand} ${p.name}`.trim()} width="1000" height="1000" loading={eager ? "eager" : "lazy"} decoding="async" />
       </Link>
       <div className="card__info">
-        <strong className="price">{fmt(p.price)}</strong>
+        <strong className="price">{p.variants ? 'Dès ' : ''}{fmt(p.price)}</strong>
         <p className="card__brand">{p.brand}</p>
         <h3 className="card__name"><Link to={`/produit/${p.slug}`}>{p.name}</Link></h3>
-        <button className="add-btn" onClick={() => { add(p.slug); notify(`${p.brand} ajouté au panier`); }} aria-label={`Ajouter ${p.brand} ${p.name} au panier`}>
-          Ajouter au panier
-        </button>
+        {p.variants ? (
+          <Link to={`/produit/${p.slug}`} className="add-btn">Choisir</Link>
+        ) : (
+          <button className="add-btn" onClick={() => { add(p.slug); notify(`${p.brand || p.name} ajouté au panier`); }} aria-label={`Ajouter ${p.brand} ${p.name} au panier`}>
+            Ajouter au panier
+          </button>
+        )}
       </div>
     </Reveal>
   );

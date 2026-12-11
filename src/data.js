@@ -29,7 +29,7 @@ export const CONCERNS = {
   hydratation: { label: 'Hydratation', tint: 'peach' }
 };
 
-export const PRODUCTS = [
+const MINE = [
   {
     slug: 'anua-azelaic-acid-10-hyaluron-serum-rougeurs',
     brand: 'Anua',
@@ -143,7 +143,23 @@ export const PRODUCTS = [
   }
 ];
 
-export const findProduct = (slug) => PRODUCTS.find((p) => p.slug === slug);
+/* ---------- Catalogue complet (src/catalog.json, généré par l import) ---------- */
+import CATALOG from './catalog.json';
+const IMPORTED = CATALOG.map((x) => ({
+  slug: x.s, file: x.f, brand: x.b, name: x.n, price: x.p, volume: x.vol, categories: x.c, variants: x.v || null, concerns: [], imported: true,
+  image: `p/${x.f}-0.webp`, images: Array.from({ length: x.k }, (_, i) => `p/${x.f}-${i}.webp`)
+}));
+export const PRODUCTS = [...MINE, ...IMPORTED];
+const BY_SLUG = new Map(PRODUCTS.map((p) => [p.slug, p]));
+// « slug~2 » désigne la 3e option (teinte, taille…) d un produit
+export const findProduct = (id) => {
+  if (!id) return undefined;
+  const [slug, v] = String(id).split('~');
+  const p = BY_SLUG.get(slug);
+  if (!p || v === undefined) return p;
+  const opt = p.variants?.[+v];
+  return opt ? { ...p, slug: id, page: slug, name: `${p.name} · ${opt[0]}`, price: opt[1], option: opt[0] } : undefined;
+};
 
 /* Routine complète : sérum, essence, crème */
 export const ROUTINE = ['anua-azelaic-acid-10-hyaluron-serum-rougeurs', 'numbuzin-no9-nad-bio-lifting-sil-essence', 'dr-althea-345-relief-cream'];
