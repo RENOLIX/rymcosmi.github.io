@@ -2,7 +2,7 @@
 // et 404.html sert toute autre adresse.
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 const html = readFileSync('dist/index.html', 'utf8');
-const slugs = [...readFileSync('src/data.js', 'utf8').matchAll(/slug: '([^']+)'/g)].map((m) => m[1]);
+const slugs = [...readFileSync('src/data.js', 'utf8').split('export const CATEGORIES')[0].matchAll(/slug: '([^']+)'/g)].map((m) => m[1]);
 const routes = ['boutique', 'panier', 'commande', 'merci', 'contact', 'livraison', 'conditions', ...slugs.map((s) => `produit/${s}`)];
 for (const r of routes) {
   mkdirSync(`dist/${r}`, { recursive: true });

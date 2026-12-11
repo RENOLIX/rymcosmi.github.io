@@ -783,3 +783,27 @@ body { font-size: 15.5px; }
 .needs a:hover { color: var(--rose-deep); }
 .needs a:hover .icon:last-child { transform: translateX(4px); color: var(--rose-deep); }
 @media (max-width: 760px) { .needs { grid-template-columns: 1fr 1fr; column-gap: 16px; } .needs a { font-size: 12.5px; gap: 10px; padding: 16px 0; grid-template-columns: 20px 1fr auto; } }
+
+/* ============================================================
+   Menu tiroir : catégories en accordéon (Beauté > Skincare > …)
+   ============================================================ */
+.menu__nav { padding: 6px 24px; gap: 0; }
+.menu__nav > a, .menu__group--top { opacity: 0; transform: translateX(-14px); transition: opacity .5s var(--ease), transform .5s var(--ease); transition-delay: calc(var(--k) * 40ms + 120ms); }
+.sheet.is-open .menu__nav > a, .sheet.is-open .menu__group--top { opacity: 1; transform: none; }
+.menu__nav a { padding: 0; border: 0; opacity: 1; transform: none; font-family: var(--sans); }
+.menu__top, .menu__group--top { border-bottom: 1px solid var(--line); }
+.menu__nav > a.menu__top, .menu__row.menu__top > a { display: flex; align-items: center; min-height: 64px; font-size: 21px; font-weight: 700; text-transform: uppercase; letter-spacing: -0.02em; color: #14110e; }
+.menu__group--top { border-bottom: 1px solid var(--line); }
+.menu__row { display: flex; align-items: center; justify-content: space-between; border: 0 !important; }
+.menu__row > a { flex: 1; }
+.menu__row button { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; color: #14110e; }
+.menu__children { padding: 0 0 14px; }
+.menu__sub, .menu__row.menu__sub > a { display: flex; align-items: center; min-height: 48px; font-size: 15.5px; font-weight: 500; text-transform: uppercase; letter-spacing: .02em; color: #14110e; }
+.menu__children--line { margin: 2px 0 8px 2px; padding: 2px 0 2px 26px; border-left: 1px solid var(--line); }
+.menu__leaf { display: flex; align-items: center; min-height: 44px; font-size: 15px; text-transform: uppercase; letter-spacing: .02em; color: #3a302b; }
+.menu__nav a:hover { color: var(--rose-deep); }
+.crumbs__part { display: inline-flex; align-items: center; gap: inherit; }
+.empty p { color: var(--ink-2); margin: 6px 0 14px; }
+.menu__nav > a.menu__top, .menu__nav > .menu__group--top { border-bottom: 1px solid var(--line); }
+.menu__nav a.menu__leaf { font-weight: 500; }
+.menu__nav .menu__row.menu__sub > a { font-weight: 500; }

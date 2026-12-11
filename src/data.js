@@ -41,6 +41,7 @@ export const PRODUCTS = [
     tint: 'mint',
     image: 'anua.webp',
     imageTall: 'anua-tall.webp',
+    categories: ['beaute', 'skincare', 'korean-skincare'],
     concerns: ['rougeurs', 'imperfections', 'hydratation'],
     skin: 'Tous types de peau, en particulier les peaux sujettes aux rougeurs et aux imperfections.',
     hook: '10 % d’acide azélaïque, la douceur de l’acide hyaluronique.',
@@ -77,6 +78,7 @@ export const PRODUCTS = [
     tint: 'lilac',
     image: 'numbuzin.webp',
     imageTall: 'numbuzin-tall.webp',
+    categories: ['beaute', 'skincare', 'korean-skincare'],
     concerns: ['fermete', 'eclat', 'hydratation'],
     skin: 'Tous types de peau.',
     hook: 'NAD+, peptides et niacinamide pour une peau qui se tient.',
@@ -113,6 +115,7 @@ export const PRODUCTS = [
     tint: 'peach',
     image: 'dr-althea.webp',
     imageTall: 'dr-althea-tall.webp',
+    categories: ['beaute', 'skincare', 'korean-skincare'],
     concerns: ['apaisement', 'imperfections', 'hydratation'],
     skin: 'Tous types de peau, y compris les peaux sensibles et à imperfections.',
     hook: '3 actifs anti-imperfections, 4 nourrissants, 5 apaisants.',
@@ -206,3 +209,27 @@ export const FAQ = [
   ['Quel soin choisir pour ma peau ?', 'Écrivez-nous sur WhatsApp ou Instagram avec une photo et vos préoccupations : nous vous conseillons gratuitement avant toute commande.'],
   ['Et si mon colis arrive abîmé ?', 'Vérifiez votre colis devant le livreur. Si un produit est endommagé, contactez-nous le jour même sur WhatsApp avec une photo : nous trouvons une solution ensemble.']
 ];
+
+/* ---------- Catégories (menu + boutique) ----------
+   Pour ranger un produit : ajoutez la catégorie la plus précise ET ses parents
+   dans « categories » (ex. ['beaute', 'skincare', 'korean-skincare']). */
+export const CATEGORIES = [
+  { slug: 'femme', label: 'Femme' },
+  {
+    slug: 'beaute', label: 'Beauté', children: [
+      { slug: 'skincare', label: 'Skincare', children: [
+        { slug: 'cheveux', label: 'Cheveux' },
+        { slug: 'korean-skincare', label: 'Korean skincare' }
+      ] },
+      { slug: 'parfum', label: 'Parfum', children: [
+        { slug: 'parfum-femme', label: 'Parfum femme' },
+        { slug: 'parfum-homme', label: 'Parfum homme' }
+      ] },
+      { slug: 'makeup', label: 'Makeup' }
+    ]
+  }
+];
+const flat = [];
+const walk = (list, parents) => list.forEach((c) => { flat.push({ ...c, parents }); if (c.children) walk(c.children, [...parents, c]); });
+walk(CATEGORIES, []);
+export const findCategory = (slug) => flat.find((c) => c.slug === slug);

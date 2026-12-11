@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Icon from './Icon.jsx';
 import Combobox from './Combobox.jsx';
 import {
-  BRANDS_KBEAUTY, CONCERNS, DELIVERY_MODES, FAQ, findProduct, fmt, img, pad, PRODUCTS, SHOP, waLink, WILAYAS, wilayaByCode
+  BRANDS_KBEAUTY, CATEGORIES, CONCERNS, findCategory, DELIVERY_MODES, FAQ, findProduct, fmt, img, pad, PRODUCTS, SHOP, waLink, WILAYAS, wilayaByCode
 } from './data.js';
 import { getOrder, go, Link, newOrderNumber, saveOrder, useRoute, useStore } from './store.jsx';
 import {
@@ -104,27 +104,30 @@ export function Home() {
 export function Shop() {
   const { query } = useRoute();
   const soin = query.get('soin') || 'tous';
+  const cat = findCategory(query.get('cat') || '');
   const [sort, setSort] = useState('pop');
-  const label = soin !== 'tous' && CONCERNS[soin] ? CONCERNS[soin].label : null;
-  useTitle(label ? `Soins ${label.toLowerCase()}` : 'Boutique', 'Tous les produits Rzm Beauty : soins coréens, dermocosmétique, maquillage.');
+  const label = cat ? cat.label : soin !== 'tous' && CONCERNS[soin] ? `Soins ${CONCERNS[soin].label.toLowerCase()}` : null;
+  const subs = cat ? (cat.children || (cat.parents.length ? cat.parents[cat.parents.length - 1].children : null)) : CATEGORIES;
+  useTitle(label || 'Boutique', 'Tous les produits Rzm Beauty : soins coréens, dermocosmétique, maquillage.');
   const list = useMemo(() => {
-    const l = PRODUCTS.filter((p) => soin === 'tous' || p.concerns.includes(soin));
+    const l = PRODUCTS.filter((p) => (cat ? p.categories.includes(cat.slug) : true) && (soin === 'tous' || p.concerns.includes(soin)));
     if (sort === 'asc') return [...l].sort((a, b) => a.price - b.price);
     if (sort === 'desc') return [...l].sort((a, b) => b.price - a.price);
     return l;
-  }, [soin, sort]);
+  }, [soin, sort, cat]);
   return (
     <div className="page">
-      <nav className="crumbs" aria-label="Fil d’Ariane"><Link to="/">Accueil</Link><Icon name="chevron" size={14} /><span>Boutique</span></nav>
+      <nav className="crumbs" aria-label="Fil d’Ariane"><Link to="/">Accueil</Link><Icon name="chevron" size={14} />{cat ? <><Link to="/boutique">Boutique</Link>{cat.parents.map((x) => <span key={x.slug} className="crumbs__part"><Icon name="chevron" size={14} /><Link to={`/boutique?cat=${x.slug}`}>{x.label}</Link></span>)}<Icon name="chevron" size={14} /><span>{cat.label}</span></> : <span>Boutique</span>}</nav>
       <header className="page__head">
-        <h1 className="h1">{label ? `Soins ${label.toLowerCase()}` : 'Tous nos produits'}</h1>
+        <h1 className="h1">{label || 'Tous nos produits'}</h1>
         <p>Soins, dermocosmétique et maquillage originaux. Paiement à la livraison partout en Algérie.</p>
       </header>
       <div className="toolbar">
-        <div className="chips" role="group" aria-label="Filtrer par préoccupation">
-          {[['tous', 'Tous'], ...Object.entries(CONCERNS).map(([k, v]) => [k, v.label])].map(([k, l]) => (
-            <Link key={k} to={k === 'tous' ? '/boutique' : `/boutique?soin=${k}`} className={'chip' + (soin === k ? ' is-on' : '')} aria-current={soin === k ? 'true' : undefined}>{l}</Link>
-          ))}
+        <div className="chips" role="group" aria-label="Catégories">
+          {(cat ? [{ slug: cat.parents.length ? cat.parents[cat.parents.length - 1].slug : '', label: 'Tout', all: true }, ...(subs || [])] : [{ slug: '', label: 'Tout', all: true }, ...CATEGORIES]).map((c) => {
+            const on = c.all ? (cat ? false : soin === 'tous') : cat?.slug === c.slug;
+            return <Link key={c.slug + c.label} to={c.slug ? `/boutique?cat=${c.slug}` : '/boutique'} className={'chip' + (on ? ' is-on' : '')} aria-current={on ? 'true' : undefined}>{c.label}</Link>;
+          })}
         </div>
         <label className="sort">
           <span>Trier</span>
@@ -140,7 +143,7 @@ export function Shop() {
       {list.length ? (
         <div className="grid">{list.map((p, k) => <ProductCard key={p.slug} p={p} index={k} eager={k < 3} />)}</div>
       ) : (
-        <div className="empty"><h3>Aucun soin pour ce filtre</h3><Link to="/boutique" className="more-link">Voir tous les soins</Link></div>
+        <div className="empty"><h3>Bientôt disponible</h3><p>Les produits de cette catégorie arrivent très vite.</p><Link to="/boutique" className="more-link">Voir tous les produits <Icon name="arrow" size={18} /></Link></div>
       )}
       <section className="section promises-band"><Promises /></section>
     </div>

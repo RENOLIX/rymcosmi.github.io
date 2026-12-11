@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import GlassSurface from './GlassSurface.jsx';
-import { BRAND_LINKS, CONCERNS, fmt, img, PRODUCTS, SHOP, waLink } from './data.js';
+import { BRAND_LINKS, CATEGORIES, CONCERNS, fmt, img, PRODUCTS, SHOP, waLink } from './data.js';
 import { go, Link, useRoute, useStore } from './store.jsx';
 
 /* ================= Bouton en verre (repris de NStore) ================= */
@@ -79,9 +79,9 @@ export function AnnounceBar() {
 
 /* ================= En-tête ================= */
 const NAV = [
-  ['/boutique', 'Boutique'],
-  ['/boutique?soin=rougeurs', 'Rougeurs'],
-  ['/boutique?soin=fermete', 'Anti-âge'],
+  ['/boutique?cat=femme', 'Femme'],
+  ['/boutique?cat=beaute', 'Beauté'],
+  ['/boutique?cat=makeup', 'Makeup'],
   ['/livraison', 'Livraison'],
   ['/contact', 'Contact']
 ];
@@ -111,7 +111,7 @@ export function Header({ onMenu, onSearch }) {
           <button className="icon-btn header__burger" onClick={onMenu} aria-label="Ouvrir le menu"><Icon name="menu" size={24} /></button>
           <nav className="header__nav" aria-label="Navigation principale">
             {NAV.slice(0, 3).map(([to, label]) => (
-              <Link key={to} to={to} className={'nav-link' + (path === to ? ' is-active' : '')}>{label}</Link>
+              <Link key={to} to={to} className={'nav-link' + ((path + location.search) === to ? ' is-active' : '')}>{label}</Link>
             ))}
           </nav>
         </div>
@@ -119,7 +119,7 @@ export function Header({ onMenu, onSearch }) {
         <div className="header__right">
           <nav className="header__nav header__nav--right" aria-label="Aide">
             {NAV.slice(3).map(([to, label]) => (
-              <Link key={to} to={to} className={'nav-link' + (path === to ? ' is-active' : '')}>{label}</Link>
+              <Link key={to} to={to} className={'nav-link' + ((path + location.search) === to ? ' is-active' : '')}>{label}</Link>
             ))}
           </nav>
           <button className="icon-btn" onClick={onSearch} aria-label="Rechercher un produit"><Icon name="search" size={22} /></button>
@@ -166,6 +166,26 @@ export function Sheet({ open, onClose, side = 'left', label, children, className
   );
 }
 
+function MenuItem({ c, depth, nav, k }) {
+  const [open, setOpen] = useState(false);
+  const go2 = (e) => { e.preventDefault(); nav(`/boutique?cat=${c.slug}`); };
+  const cls = depth === 0 ? 'menu__top' : depth === 1 ? 'menu__sub' : 'menu__leaf';
+  if (!c.children) return <a href="#" className={cls} style={depth === 0 ? { '--k': k } : undefined} onClick={go2}>{c.label}</a>;
+  return (
+    <div className={'menu__group' + (open ? ' is-open' : '') + (depth === 0 ? ' menu__group--top' : '')} style={depth === 0 ? { '--k': k } : undefined}>
+      <div className={'menu__row ' + cls}>
+        <a href="#" onClick={go2}>{c.label}</a>
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={(open ? 'Fermer ' : 'Ouvrir ') + c.label}>
+          <Icon name={open ? 'minus' : 'plus'} size={depth === 0 ? 20 : 18} stroke={1.8} />
+        </button>
+      </div>
+      {open && <div className={depth === 0 ? 'menu__children' : 'menu__children menu__children--line'}>
+        {c.children.map((x) => <MenuItem key={x.slug} c={x} depth={depth + 1} nav={nav} />)}
+      </div>}
+    </div>
+  );
+}
+
 export function MenuDrawer({ open, onClose }) {
   const nav = (to) => { onClose(); go(to); };
   return (
@@ -175,11 +195,9 @@ export function MenuDrawer({ open, onClose }) {
         <button className="icon-btn" onClick={onClose} aria-label="Fermer le menu"><Icon name="close" size={24} /></button>
       </div>
       <nav className="menu__nav" aria-label="Menu">
-        {[['/', 'Accueil'], ...NAV, ['/panier', 'Mon panier']].map(([to, label], k) => (
-          <a key={to} href="#" style={{ '--k': k }} onClick={(e) => { e.preventDefault(); nav(to); }}>
-            {label}<Icon name="chevron" size={18} />
-          </a>
-        ))}
+        <a href="#" className="menu__top" style={{ '--k': 0 }} onClick={(e) => { e.preventDefault(); nav('/'); }}>Accueil</a>
+        {CATEGORIES.map((c, k) => <MenuItem key={c.slug} c={c} depth={0} nav={nav} k={k + 1} />)}
+        <a href="#" className="menu__top" style={{ '--k': CATEGORIES.length + 1 }} onClick={(e) => { e.preventDefault(); nav('/boutique'); }}>Tous les produits</a>
       </nav>
       <div className="menu__contact">
         <a href={waLink('Bonjour Rzm Beauty, j’ai une question sur un soin.')} target="_blank" rel="noreferrer"><Icon name="whatsapp" size={20} />WhatsApp</a>
@@ -412,10 +430,11 @@ export function Footer() {
         <div className="footer__col">
           <h4>Boutique</h4>
           <Link to="/boutique">Tous les produits</Link>
-          <Link to="/boutique?soin=rougeurs">Rougeurs</Link>
-          <Link to="/boutique?soin=imperfections">Imperfections</Link>
-          <Link to="/boutique?soin=fermete">Anti-âge</Link>
-          <Link to="/boutique?soin=hydratation">Hydratation</Link>
+          <Link to="/boutique?cat=femme">Femme</Link>
+          <Link to="/boutique?cat=skincare">Skincare</Link>
+          <Link to="/boutique?cat=korean-skincare">Korean skincare</Link>
+          <Link to="/boutique?cat=parfum">Parfum</Link>
+          <Link to="/boutique?cat=makeup">Makeup</Link>
         </div>
         <div className="footer__col">
           <h4>Aide</h4>
