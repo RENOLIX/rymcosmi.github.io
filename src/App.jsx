@@ -30,7 +30,7 @@ const TABS = [
 ];
 const tabFor = (a) => (!a ? 'home' : a === 'boutique' || a === 'produit' || a === 'marques' ? 'shop' : a === 'panier' ? 'cart' : a === 'contact' ? 'contact' : null);
 
-function TabBar({ onSearch, search }) {
+function TabBar({ onSearch, onCloseSearch, search }) {
   const { parts } = useRoute();
   const { count } = useStore();
   const bar = useRef(null);
@@ -43,6 +43,7 @@ function TabBar({ onSearch, search }) {
       tabs: TABS.map((x) => ({ ...x, label: t(x.label) })), active: curRef.current || 'home', label: t('Navigation principale'),
       onSelect: (id) => {
         if (id === 'search') { onSearch(); return; }
+        onCloseSearch();
         const t = TABS.find((x) => x.id === id);
         if (t?.to) go(t.to);
       },
@@ -64,6 +65,9 @@ export default function App() {
   useLang(); // toute l'interface se met à jour quand la langue change
   useEffect(() => { setMenu(false); setSearch(false); }, [path]);
   const openSearch = useRef(() => setSearch(true)).current;
+  const closeSearch = useRef(() => setSearch(false)).current;
+  // la barre en verre reste au-dessus du voile de la recherche (effet visible, onglets cliquables)
+  useEffect(() => { document.body.classList.toggle('search-open', search); }, [search]);
   return (
     <>
       <a className="skip" href="#main">{t('Aller au contenu')}</a>
@@ -77,7 +81,7 @@ export default function App() {
       <SearchPanel open={search} onClose={() => setSearch(false)} />
       <CartDrawer />
       <Toast />
-      <TabBar onSearch={openSearch} search={search} />
+      <TabBar onSearch={openSearch} onCloseSearch={closeSearch} search={search} />
     </>
   );
 }

@@ -1162,3 +1162,10 @@ html[lang="ar"] .brand-hero__name { font-family: var(--sans) !important; }
   .hslider__cta--sm .glass-surface--css { height: 42px !important; border-radius: 21px !important; }
   .hslider__cta--sm .glass-surface--css .glass-surface__content { padding: 0 18px; font-size: 12.5px; }
 }
+
+/* ============================================================
+   Barre en verre : toujours de gauche à droite (sinon la lentille se place mal en arabe)
+   et au-dessus du voile de la recherche quand elle est ouverte
+   ============================================================ */
+.lg-tabbar { direction: ltr; }
+body.search-open .lg-tabbar { z-index: 96; }
