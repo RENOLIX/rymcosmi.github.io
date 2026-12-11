@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import Combobox from './Combobox.jsx';
 import {
@@ -36,6 +36,60 @@ function BrandHero({ brand, cat }) {
   );
 }
 
+/* ================================================================ Hero : diaporama des marques
+   Toutes les photos font 1672 × 941. x / y : centre du bouton, en % de la photo (sous le nom de la marque). */
+const SLIDES = [
+  { slug: 'larocheposay', name: 'La Roche-Posay', x: 50, y: 75 },
+  { slug: 'drmelaxin', name: 'Dr.Melaxin', x: 50, y: 63.5 },
+  { slug: 'skin1004', name: 'SKIN1004', x: 50, y: 19.5, my: 21.5, sm: true },
+  { slug: 'arencia', name: 'Arencia', x: 22, y: 59 },
+  { slug: 'medicube', name: 'medicube', x: 24.5, y: 62.5 }
+];
+function HeroSlider() {
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const touch = useRef(null);
+  const n = SLIDES.length;
+  const goTo = (k) => setI(((k % n) + n) % n);
+  useEffect(() => {
+    if (paused || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setTimeout(() => goTo(i + 1), 3000);
+    return () => clearTimeout(id);
+  }, [i, paused]);
+  const onStart = (e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; setPaused(true); };
+  const onEnd = (e) => {
+    const s = touch.current; touch.current = null; setPaused(false);
+    if (!s) return;
+    const dx = e.changedTouches[0].clientX - s.x, dy = e.changedTouches[0].clientY - s.y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) goTo(i + (dx < 0 ? 1 : -1));
+  };
+  return (
+    <section className="hslider" aria-roledescription="carrousel" aria-label={t('Nos marques à la une')} onTouchStart={onStart} onTouchEnd={onEnd}>
+      <h1 className="sr-only">Rzm Beauty Makeup : {t('la beauté originale, livrée chez vous')}</h1>
+      <div className="hslider__track" style={{ transform: `translateX(${-i * 100}%)` }}>
+        {SLIDES.map((s, k) => (
+          <div key={s.slug} className="hslider__slide" role="group" aria-roledescription="diapositive" aria-label={`${k + 1} / ${n} : ${s.name}`} aria-hidden={k !== i} inert={k !== i}>
+            <Link to={`/boutique?marque=${s.slug}`} className="hslider__img" tabIndex={-1} aria-hidden="true">
+              <img src={img(`hero/${s.slug}.webp`)} srcSet={`${img(`hero/${s.slug}-900.webp`)} 900w, ${img(`hero/${s.slug}.webp`)} 1672w`} sizes="100vw"
+                width="1672" height="941" alt="" decoding="async" loading={k === 0 ? 'eager' : 'lazy'} fetchPriority={k === 0 ? 'high' : undefined} />
+            </Link>
+            <div className={'hslider__cta' + (s.sm ? ' hslider__cta--sm' : '')} style={{ '--x': s.x + '%', '--y': s.y + '%', '--my': (s.my || s.y) + '%' }}>
+              <GlassButton to={`/boutique?marque=${s.slug}`} variant="light" size="md" label={t('Découvrir {b}', { b: s.name })}>{t('Découvrir')} <Icon name="arrow" size={17} /></GlassButton>
+            </div>
+          </div>
+        ))}
+      </div>
+      <button type="button" className="hslider__nav hslider__nav--prev" onClick={() => goTo(i - 1)} aria-label={t('Photo précédente')}><Icon name="chevronLeft" size={22} /></button>
+      <button type="button" className="hslider__nav hslider__nav--next" onClick={() => goTo(i + 1)} aria-label={t('Photo suivante')}><Icon name="chevron" size={22} /></button>
+      <div className="hslider__dots">
+        {SLIDES.map((s, k) => (
+          <button key={s.slug} type="button" className={k === i ? 'is-on' : ''} aria-label={s.name} aria-current={k === i ? 'true' : undefined} onClick={() => goTo(k)} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /* ================================================================ Accueil */
 export function Home() {
   useTitle(null, 'Rzm Beauty : soins coréens et dermocosmétique originaux. Paiement à la livraison dans les 69 wilayas.');
@@ -45,30 +99,7 @@ export function Home() {
         <BrandMarquee brands={BRANDS_KBEAUTY} label={t('Marques coréennes')} />
       </section>
 
-      <section className="hero hero--photo">
-        <h1 className="sr-only">Rzm Beauty Makeup : {t('la beauté originale, livrée chez vous')}</h1>
-        <Link to="/boutique" className="hero__photo" aria-label={t('Voir la boutique')}>
-          <picture>
-            <img src={img("hero-pc.webp")} width="1649" height="954" alt="Soins coréens numbuzin, Anua, medicube, Arencia et SKIN1004" fetchPriority="high" decoding="async" />
-          </picture>
-        </Link>
-        <div className="hero__inner hero__inner--text">
-          <div className="hero__copy">
-            <h2 className="hero__title">{t('La beauté')} <em>{t('originale')}</em>{t(', livrée chez vous.')}</h2>
-            <p className="hero__lead">
-              {t('Soins coréens, dermocosmétique et maquillage, sélectionnés pour leur efficacité. Paiement à la livraison dans les 69 wilayas.')}
-            </p>
-            <div className="hero__ctas">
-              <GlassButton to="/boutique" variant="rose" size="lg">{t('Voir la boutique')} <Icon name="arrow" size={19} /></GlassButton>
-              <GlassButton to="/contact" variant="light" size="lg">{t('Demander un conseil')}</GlassButton>
-            </div>
-            <ul className="hero__proof">
-              <li><Icon name="cash" size={18} />{t('Paiement à la livraison')}</li>
-              <li><Icon name="shield" size={18} />{t('Produits originaux')}</li>
-            </ul>
-          </div>
-        </div>
-      </section>
+      <HeroSlider />
 
       <section className="section promises-band"><Promises /></section>
 

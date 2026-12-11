@@ -1123,3 +1123,42 @@ html[lang="ar"] .brand-hero__name { font-family: var(--sans) !important; }
   .hero--photo .hero__ctas .glass-surface__content { font-size: 11.5px; padding: 0 10px; gap: 6px; }
   html[lang="ar"] .hero--photo .hero__title { line-height: 1.3; }
 }
+
+/* ============================================================
+   Hero : diaporama des photos de marques (toutes 1672 × 941)
+   ============================================================ */
+.hslider { position: relative; overflow: hidden; background: #f4f1ee; aspect-ratio: 1672 / 941; touch-action: pan-y; direction: ltr; }
+.hslider__track { display: flex; height: 100%; transition: transform .8s cubic-bezier(.22, .8, .2, 1); will-change: transform; }
+.hslider__slide { position: relative; flex: 0 0 100%; height: 100%; }
+.hslider__img, .hslider__img img { display: block; width: 100%; height: 100%; }
+.hslider__img img { object-fit: cover; }
+.hslider__cta { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); z-index: 2; }
+.hslider__cta .glass-btn { box-shadow: 0 10px 26px -12px rgba(0, 0, 0, .45); }
+.hslider__nav { position: absolute; top: 50%; z-index: 3; width: 46px; height: 46px; margin-top: -23px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .72); color: #111; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .35); opacity: 0; transition: opacity .3s, background .2s; }
+.hslider:hover .hslider__nav, .hslider__nav:focus-visible { opacity: 1; }
+.hslider__nav:hover { background: #fff; }
+.hslider__nav--prev { left: 18px; }
+.hslider__nav--next { right: 18px; }
+.hslider__nav .icon { transform: none !important; }
+.hslider__dots { position: absolute; left: 50%; bottom: 14px; z-index: 3; transform: translateX(-50%); display: flex; gap: 8px; padding: 6px 10px; border-radius: 999px; background: rgba(255, 255, 255, .55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.hslider__dots button { width: 8px; height: 8px; border-radius: 999px; background: rgba(0, 0, 0, .28); transition: width .35s var(--ease), background .35s; }
+.hslider__dots button.is-on { width: 24px; background: #111; }
+/* le bouton reste à sa place sur la photo, même en arabe */
+[dir="rtl"] .hslider__cta .icon--dir { transform: scaleX(-1); }
+@media (prefers-reduced-motion: reduce) { .hslider__track { transition: none; } }
+@media (max-width: 760px) {
+  .hslider { max-height: none; }
+  .hslider__nav { display: none; }
+  .hslider__dots { bottom: 7px; gap: 6px; padding: 4px 7px; }
+  .hslider__dots button { width: 6px; height: 6px; }
+  .hslider__dots button.is-on { width: 16px; }
+  .hslider__cta { top: var(--my); }
+  .hslider__cta .glass-surface--css { height: 26px !important; border-radius: 13px !important; }
+  .hslider__cta .glass-surface--css .glass-surface__content { padding: 0 10px; font-size: 9.5px; letter-spacing: .04em; }
+  .hslider__cta .glass-btn__label { gap: 4px; }
+  .hslider__cta .icon { width: 11px; height: 11px; }
+}
+@media (min-width: 761px) {
+  .hslider__cta--sm .glass-surface--css { height: 42px !important; border-radius: 21px !important; }
+  .hslider__cta--sm .glass-surface--css .glass-surface__content { padding: 0 18px; font-size: 12.5px; }
+}
