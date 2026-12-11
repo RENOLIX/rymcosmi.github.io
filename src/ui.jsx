@@ -78,12 +78,14 @@ export function AnnounceBar() {
 }
 
 /* ================= Choix de la langue ================= */
-export function LangSwitch({ className = '' }) {
+export function LangSwitch({ className = '', onPick }) {
   const lang = useLang();
+  // change la langue, puis ferme le menu (petit délai pour voir le changement)
+  const pick = (l) => { setLang(l); if (onPick) setTimeout(onPick, 220); };
   return (
     <div className={'lang ' + className} role="group" aria-label={t('Langue')}>
-      <button type="button" lang="fr" className={lang === 'fr' ? 'is-on' : ''} aria-pressed={lang === 'fr'} onClick={() => setLang('fr')}>FR</button>
-      <button type="button" lang="ar" className={lang === 'ar' ? 'is-on' : ''} aria-pressed={lang === 'ar'} onClick={() => setLang('ar')}>العربية</button>
+      <button type="button" lang="fr" className={lang === 'fr' ? 'is-on' : ''} aria-pressed={lang === 'fr'} onClick={() => pick('fr')}>FR</button>
+      <button type="button" lang="ar" className={lang === 'ar' ? 'is-on' : ''} aria-pressed={lang === 'ar'} onClick={() => pick('ar')}>العربية</button>
     </div>
   );
 }
@@ -207,7 +209,7 @@ export function MenuDrawer({ open, onClose }) {
         <Logo className="menu__logo" />
         <button className="icon-btn" onClick={onClose} aria-label={t('Fermer le menu')}><Icon name="close" size={24} /></button>
       </div>
-      <LangSwitch className="lang--menu" />
+      <LangSwitch className="lang--menu" onPick={onClose} />
       <nav className="menu__nav" aria-label={t('Menu')}>
         <a href="#" className="menu__top" style={{ '--k': 0 }} onClick={(e) => { e.preventDefault(); nav('/'); }}>{t('Accueil')}</a>
         {CATEGORIES.map((c, k) => <MenuItem key={c.slug} c={c} depth={0} nav={nav} k={k + 1} />)}
