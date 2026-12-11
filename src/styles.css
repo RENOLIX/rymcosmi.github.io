@@ -943,7 +943,7 @@ body { overflow-x: clip; }
 .footer__col .icon, .footer__social a { color: #fff; }
 
 /* ===== Barre de navigation en verre liquide : téléphone et tablette ===== */
-.lg-tabbar { --lg-ink: #111111; --lg-tint: #111111; --font: var(--sans); font-family: var(--sans); }
+nav.lg-tabbar.lg-tabbar { --lg-ink: #111111; --lg-tint: #111111; --font: var(--sans); font-family: var(--sans); }
 @media (min-width: 1101px) { .lg-tabbar { display: none !important; } }
 @media (max-width: 1100px) {
   body.has-glassbar .footer__bottom { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
