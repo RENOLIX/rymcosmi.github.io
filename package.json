@@ -1,0 +1,21 @@
+{
+  "name": "rzm-beauty",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node tools/postbuild.mjs",
+    "preview": "vite preview",
+    "assets": "node tools/make-assets.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "sharp": "^0.35.6",
+    "vite": "^8.4.2"
+  },
+  "private": true
+}
