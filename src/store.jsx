@@ -17,9 +17,14 @@ export const href = (to) => root + (to === '/' ? '/' : to);
 export function go(to, { replace = false } = {}) {
   const url = href(to);
   if (url === window.location.pathname + window.location.search) return;
-  window.history[replace ? 'replaceState' : 'pushState']({}, '', url);
-  listeners.forEach((l) => l());
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  const swap = () => {
+    window.history[replace ? 'replaceState' : 'pushState']({}, '', url);
+    listeners.forEach((l) => l());
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+  // Fondu enchaîné natif entre les pages quand le navigateur le permet
+  if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(swap);
+  else swap();
 }
 
 window.addEventListener('popstate', () => listeners.forEach((l) => l()));

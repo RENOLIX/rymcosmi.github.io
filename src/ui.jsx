@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
-import GlassSurface from './GlassSurface.jsx';
 import { BRAND_LINKS, CATEGORIES, CONCERNS, fmt, img, PRODUCTS, SHOP, waLink } from './data.js';
 import { go, Link, useRoute, useStore } from './store.jsx';
 
@@ -23,9 +22,9 @@ export function GlassButton({ to, onClick, type = 'button', variant = 'light', s
   const h = size === 'lg' ? (phone ? 54 : 62) : size === 'sm' ? 42 : 52;
   const cls = `glass-btn glass-btn--${variant} glass-btn--${size}${block ? ' glass-btn--block' : ''}`;
   const inner = (
-    <GlassSurface width={block ? '100%' : 'auto'} height={h} borderRadius={h / 2} distortionScale={-180} displace={0.5} backgroundOpacity={variant === 'light' ? 0.35 : 0.08}>
-      <span className="glass-btn__label">{children}</span>
-    </GlassSurface>
+    <span className="glass-surface glass-surface--css" style={{ height: h, borderRadius: h / 2 }}>
+      <span className="glass-surface__content"><span className="glass-btn__label">{children}</span></span>
+    </span>
   );
   if (to) return <Link to={to} className={cls} aria-label={label} onClick={onClick}>{inner}</Link>;
   return <button type={type} className={cls} onClick={onClick} disabled={disabled} aria-label={label}>{inner}</button>;
