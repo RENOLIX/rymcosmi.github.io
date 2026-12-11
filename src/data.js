@@ -187,21 +187,16 @@ export const DELIVERY_MODES = {
   bureau: { label: 'Au bureau de livraison', hint: 'Retrait au bureau le plus proche, moins cher' }
 };
 
-/* Bande défilante des marques */
-export const BRANDS_KBEAUTY = [
-  'Abib', 'Anua', 'Axis-Y', 'Beauty of Joseon', 'Celimax', 'COSRX', 'Dr.Althea', 'Eqqualberry', 'Goodal',
-  'Haruharu Wonder', 'iUNIK', 'K-Secret', 'Mary & May', 'Medicube', 'numbuzin', 'Purito Seoul', 'Round Lab',
-  'Skin1004', 'Some By Mi', 'Tocobo', 'Torriden', 'Arencia', 'Biodance', "I'm From"
-];
-export const BRANDS_PHARMA = [
-  'Avène', 'Bioderma', 'Caudalie', 'CeraVe', 'Cetaphil', 'Eucerin', 'Embryolisse', 'La Roche-Posay',
-  'Nuxe', 'Uriage', 'Vichy', 'The Ordinary', 'Garnier', 'Mixa', 'Mustela', 'Klorane', 'Byphasse', 'Aroma-Zone'
-];
-/* Marques en boutique : la pastille mène vers le produit */
+/* Bandes défilantes : vrais logos (public/img/brands, liste dans brands.json) */
+import BRANDS from './brands.json';
+const cut = BRANDS.findIndex((b) => b.name === 'ADVANCED CLS');
+export const BRANDS_KBEAUTY = BRANDS.slice(0, cut);
+export const BRANDS_PHARMA = BRANDS.slice(cut);
+/* Marques en boutique : le logo mène vers le produit */
 export const BRAND_LINKS = {
-  Anua: PRODUCTS[0].slug,
-  numbuzin: PRODUCTS[1].slug,
-  'Dr.Althea': PRODUCTS[2].slug
+  ANUA: 'anua-azelaic-acid-10-hyaluron-serum-rougeurs',
+  NUMBUZIN: 'numbuzin-no9-nad-bio-lifting-sil-essence',
+  'DR.ALTHEA': 'dr-althea-345-relief-cream'
 };
 
 export const FAQ = [

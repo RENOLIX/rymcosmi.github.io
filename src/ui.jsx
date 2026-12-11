@@ -252,7 +252,7 @@ export function CartDrawer() {
   return (
     <Sheet open={drawer} onClose={close} side="right" label="Panier" className="cart">
       <div className="sheet__head">
-        <h2 className="cart__title">Panier <span>{count}</span></h2>
+        <h2 className="cart__title">Mon panier <span>({count})</span></h2>
         <button className="icon-btn" onClick={close} aria-label="Fermer le panier"><Icon name="close" size={24} /></button>
       </div>
       {lines.length === 0 ? <EmptyCart onClose={close} /> : (
@@ -318,30 +318,25 @@ export function SearchPanel({ open, onClose }) {
   );
 }
 
-/* ================= Bande des marques qui défile ================= */
-const STYLES = ['serif', 'sans', 'caps', 'italic', 'wide'];
+/* ================= Bande des marques qui défile (vrais logos) ================= */
 export function BrandMarquee({ brands, reverse = false, label = 'Marques' }) {
-  const list = brands.map((b, k) => {
-    const longest = Math.max(...b.split(' ').map((w) => w.length));
-    return { b, s: STYLES[(b.length + k) % STYLES.length] + (longest > 8 || b.length > 14 ? ' brand--long' : '') };
-  });
   const row = (hidden) => (
     <ul className="marquee__row" aria-hidden={hidden || undefined}>
-      {list.map(({ b, s }) => {
-        const slug = BRAND_LINKS[b];
-        const inner = <span className={`brand brand--${s}`}>{b}</span>;
+      {brands.map((b) => {
+        const slug = BRAND_LINKS[b.name];
+        const logo = <img src={img('brands/' + b.file)} alt={hidden ? '' : b.name} width="240" height="240" loading="lazy" decoding="async" />;
         return (
-          <li key={b} className={slug ? 'is-shop' : ''}>
-            {slug ? <Link to={`/produit/${slug}`} tabIndex={hidden ? -1 : undefined} aria-label={`${b}, voir le produit`}>{inner}</Link> : <span className="brand-dot">{inner}</span>}
+          <li key={b.file} className={slug ? 'is-shop' : ''}>
+            {slug ? <Link to={`/produit/${slug}`} tabIndex={hidden ? -1 : undefined} title={b.name}>{logo}</Link> : <span title={b.name}>{logo}</span>}
           </li>
         );
       })}
     </ul>
   );
   return (
-    <section className={'marquee' + (reverse ? ' marquee--rev' : '')} aria-label={label}>
+    <div className={'marquee' + (reverse ? ' marquee--rev' : '')} role="region" aria-label={label}>
       <div className="marquee__track">{row(false)}{row(true)}</div>
-    </section>
+    </div>
   );
 }
 
@@ -349,10 +344,9 @@ export function BrandMarquee({ brands, reverse = false, label = 'Marques' }) {
 export function ProductCard({ p, index = 0, eager = false }) {
   const { add, notify } = useStore();
   return (
-    <Reveal delay={(index % 3) * 90} className={`card tint-${p.tint}`}>
+    <Reveal delay={(index % 3) * 90} className="card">
       <Link to={`/produit/${p.slug}`} className="card__media" aria-label={`${p.brand} ${p.name}`}>
         <img src={img(p.image)} alt={`${p.brand} ${p.name}, ${p.volume}`} width="1000" height="1000" loading={eager ? 'eager' : 'lazy'} decoding="async" />
-        <span className="card__type">{p.type}</span>
         <span className="card__cta" aria-hidden="true">
           <GlassSurface width="100%" height="100%" borderRadius={24} distortionScale={-180} displace={0.5} backgroundOpacity={0.3}>
             <span className="card__cta-label">Voir le soin <Icon name="arrow" size={16} /></span>
@@ -363,11 +357,10 @@ export function ProductCard({ p, index = 0, eager = false }) {
         <p className="card__brand">{p.brand}</p>
         <h3 className="card__name"><Link to={`/produit/${p.slug}`}>{p.name}</Link></h3>
         <p className="card__short">{p.short} · {p.volume}</p>
-        <div className="card__tags">{p.concerns.slice(0, 2).map((c) => <span key={c}>{CONCERNS[c].label}</span>)}</div>
         <div className="card__buy">
           <strong className="price">{fmt(p.price)}</strong>
           <button className="add-btn" onClick={() => { add(p.slug); notify(`${p.brand} ajouté au panier`); }} aria-label={`Ajouter ${p.brand} ${p.name} au panier`}>
-            <Icon name="bag" size={18} /><span>Ajouter</span>
+            <span>Ajouter au panier</span>
           </button>
         </div>
       </div>

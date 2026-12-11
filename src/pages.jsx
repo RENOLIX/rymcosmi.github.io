@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Icon from './Icon.jsx';
 import Combobox from './Combobox.jsx';
 import {
-  BRANDS_PHARMA, CONCERNS, DELIVERY_MODES, FAQ, findProduct, fmt, img, pad, PRODUCTS, ROUTINE, SHOP, waLink, WILAYAS, wilayaByCode
+  BRANDS_KBEAUTY, BRANDS_PHARMA, CONCERNS, DELIVERY_MODES, FAQ, findProduct, fmt, img, pad, PRODUCTS, ROUTINE, SHOP, waLink, WILAYAS, wilayaByCode
 } from './data.js';
 import { getOrder, go, Link, newOrderNumber, saveOrder, useRoute, useStore } from './store.jsx';
 import {
@@ -60,6 +60,11 @@ export function Home() {
         </div>
       </section>
 
+      <section className="brands" aria-label="Nos marques">
+        <BrandMarquee brands={BRANDS_KBEAUTY} label="Marques coréennes" />
+        <BrandMarquee brands={BRANDS_PHARMA} reverse label="Marques de dermocosmétique" />
+      </section>
+
       <section className="section promises-band"><Promises /></section>
 
       <section className="section" aria-labelledby="t-soins">
@@ -84,7 +89,6 @@ export function Home() {
             <Reveal key={p.slug} delay={k * 90} className={`concern tint-${p.tint}`}>
               <Link to={`/produit/${p.slug}`} className="concern__link">
                 <span className="concern__text">
-                  <span className="concern__active"><Icon name={k === 0 ? 'drop' : k === 1 ? 'sparkle' : 'leaf'} size={18} />{active}</span>
                   <span className="concern__title">{title}</span>
                   <span className="concern__product">{p.brand} {p.name}</span>
                   <span className="concern__go">Voir le soin <Icon name="arrow" size={18} /></span>
@@ -133,7 +137,6 @@ export function Home() {
         <Accordion items={FAQ} />
       </section>
 
-      <BrandMarquee brands={BRANDS_PHARMA} reverse label="Marques de dermocosmétique" />
     </>
   );
 }
@@ -261,10 +264,9 @@ export function ProductPage({ slug }) {
           <p className="buy__short">{p.short} · {p.volume}</p>
           <div className="buy__price">
             <strong>{fmt(p.price)}</strong>
-            <span className="stock"><i />En stock</span>
+            <span className="stock"><Icon name="check" size={16} />En stock</span>
           </div>
           <p className="buy__hook">{p.hook}</p>
-          <div className="card__tags buy__tags">{p.concerns.map((c) => <Link key={c} to={`/boutique?soin=${c}`}>{CONCERNS[c].label}</Link>)}</div>
 
           <div className="buy__actions">
             <QtyStepper value={qty} onChange={setQty} />
@@ -479,7 +481,7 @@ export function Checkout() {
             {lines.map((l) => (
               <li key={l.slug}>
                 <span className={`mini-lines__img tint-${l.product.tint}`}><img src={img(l.product.image)} alt="" width="56" height="56" /><b>{l.qty}</b></span>
-                <span className="mini-lines__name"><strong>{l.product.brand}</strong>{l.product.name}</span>
+                <span className="mini-lines__name"><strong>{l.product.brand}</strong>{l.product.name}<small>Quantité : {l.qty}</small></span>
                 <span>{fmt(l.qty * l.product.price)}</span>
               </li>
             ))}
@@ -532,7 +534,7 @@ export function Thanks() {
             return (
               <li key={i.slug}>
                 <span className={`mini-lines__img tint-${p?.tint}`}>{p && <img src={img(p.image)} alt="" width="56" height="56" />}<b>{i.qty}</b></span>
-                <span className="mini-lines__name"><strong>{i.brand}</strong>{i.name}</span>
+                <span className="mini-lines__name"><strong>{i.brand}</strong>{i.name}<small>Quantité : {i.qty}</small></span>
                 <span>{fmt(i.price * i.qty)}</span>
               </li>
             );

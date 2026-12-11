@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import { BRANDS_KBEAUTY } from './data.js';
 import { useRoute } from './store.jsx';
-import { AnnounceBar, BrandMarquee, CartDrawer, Footer, Header, MenuDrawer, SearchPanel, Toast } from './ui.jsx';
+import { AnnounceBar, CartDrawer, Footer, Header, MenuDrawer, SearchPanel, Toast } from './ui.jsx';
 import { CartPage, Checkout, Contact, Delivery, Home, NotFound, ProductPage, Shop, Terms, Thanks } from './pages.jsx';
 
 function Page() {
@@ -29,7 +28,6 @@ export default function App() {
       <a className="skip" href="#main">Aller au contenu</a>
       <AnnounceBar />
       <Header onMenu={() => setMenu(true)} onSearch={() => setSearch(true)} />
-      <BrandMarquee brands={BRANDS_KBEAUTY} label="Marques coréennes" />
       <main id="main" key={path}>
         <Page />
       </main>
