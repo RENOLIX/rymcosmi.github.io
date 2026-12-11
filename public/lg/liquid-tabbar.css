@@ -97,7 +97,7 @@
 .lg-tab span { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
 
 /* GlassSurface (NStore, src/GlassSurface.css), couleurs du mode clair */
-.glass-surface { position: absolute; overflow: hidden; }
+.lg-tabbar .glass-surface { position: absolute; overflow: hidden; }
 .glass-surface__filter {
   width: 100%; height: 100%; pointer-events: none;
   position: absolute; inset: 0; opacity: 0; z-index: -1;
