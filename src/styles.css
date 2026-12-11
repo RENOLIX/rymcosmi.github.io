@@ -973,3 +973,26 @@ nav.lg-tabbar.lg-tabbar { --lg-ink: #111111; --lg-tint: #111111; --font: var(--s
   .hero--photo .hero__ctas .glass-btn { width: 100%; }
   .hero--photo .hero__proof { margin-top: 14px; font-size: 13px; }
 }
+
+/* ===== Panier, menu et recherche passent devant la barre de navigation en verre ===== */
+.sheet { z-index: 90; }
+.search { z-index: 95; }
+.toast { z-index: 100; }
+@media (max-width: 1100px) { body.has-glassbar .toast { bottom: calc(92px + env(safe-area-inset-bottom)); } }
+
+/* ===== Page de commande centrée ===== */
+.checkout, .page:has(> .checkout) > .page__head, .page:has(> .checkout) > .crumbs { max-width: 1080px; margin-left: auto; margin-right: auto; }
+.page:has(> .checkout) > .page__head, .page:has(> .checkout) > .crumbs { text-align: center; justify-content: center; }
+.page:has(> .checkout) > .page__head p { margin-left: auto; margin-right: auto; max-width: 52ch; }
+.co-step legend { justify-content: center; text-align: center; }
+.co-step legend span { display: inline-flex; }
+.co-step .label, .co-step .field__hint, .co-step .field__err { text-align: center; justify-content: center; }
+.co-step .input { text-align: center; }
+.co-step .field-row { justify-items: stretch; }
+.summary h2 { text-align: center; }
+@media (max-width: 900px) { .checkout { grid-template-columns: 1fr; } }
+
+/* ===== Hero un peu moins haut sur ordinateur ===== */
+@media (min-width: 761px) {
+  .hero--photo img { height: clamp(420px, 68vh, 620px); object-fit: cover; object-position: 50% 55%; }
+}
