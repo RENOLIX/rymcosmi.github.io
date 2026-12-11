@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { t } from './i18n.js';
 import Icon from './Icon.jsx';
 
 // Recherche sans tenir compte des accents ni des majuscules
@@ -9,7 +10,7 @@ const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCa
  * options : [{ value, label, hint }] ; hint s'affiche à droite (ex. numéro de département).
  * La valeur envoyée avec le formulaire est le libellé choisi (champ caché `name`).
  */
-export default function Combobox({ id, name, label, options, value, onChange, placeholder = 'Rechercher…', required, disabled, autoComplete }) {
+export default function Combobox({ id, name, label, options, value, onChange, placeholder, required, disabled, autoComplete }) {
   const listId = useId();
   const inputRef = useRef(null);
   const listRef = useRef(null);
@@ -89,7 +90,7 @@ export default function Combobox({ id, name, label, options, value, onChange, pl
           aria-autocomplete="list"
           aria-activedescendant={open && shown[active] ? `${listId}-${active}` : undefined}
           autoComplete={autoComplete || 'off'}
-          placeholder={placeholder}
+          placeholder={placeholder || t('Rechercher…')}
           required={required}
           disabled={disabled}
           value={query}
@@ -99,7 +100,7 @@ export default function Combobox({ id, name, label, options, value, onChange, pl
           onKeyDown={onKeyDown}
           onBlur={onBlur}
         />
-        <button type="button" className="combo__toggle" tabIndex={-1} aria-label={open ? 'Fermer la liste' : 'Ouvrir la liste'} disabled={disabled}
+        <button type="button" className="combo__toggle" tabIndex={-1} aria-label={open ? t('Fermer la liste') : t('Ouvrir la liste')} disabled={disabled}
           onMouseDown={(e) => { e.preventDefault(); if (open) close(); else { inputRef.current.focus(); } }}>
           <Icon name="chevronDown" size={18} />
         </button>
@@ -115,7 +116,7 @@ export default function Combobox({ id, name, label, options, value, onChange, pl
               <span>{o.label}</span>
               {o.hint && <small>{o.hint}</small>}
             </li>
-          )) : <li className="combo__empty" role="presentation">Aucun résultat</li>}
+          )) : <li className="combo__empty" role="presentation">{t('Aucun résultat')}</li>}
         </ul>
       )}
     </div>

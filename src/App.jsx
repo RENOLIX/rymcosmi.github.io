@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { go, useRoute, useStore } from './store.jsx';
 import { AnnounceBar, CartDrawer, Footer, Header, MenuDrawer, SearchPanel, Toast } from './ui.jsx';
-import { CartPage, Checkout, Contact, Delivery, Home, NotFound, ProductPage, Shop, Terms, Thanks } from './pages.jsx';
+import { Brands, CartPage, Checkout, Contact, Delivery, Home, NotFound, ProductPage, Shop, Terms, Thanks } from './pages.jsx';
+import { t, useLang } from './i18n.js';
 
 function Page() {
   const { parts } = useRoute();
@@ -15,6 +16,7 @@ function Page() {
   if (a === 'contact') return <Contact />;
   if (a === 'livraison') return <Delivery />;
   if (a === 'conditions') return <Terms />;
+  if (a === 'marques') return <Brands />;
   return <NotFound />;
 }
 
@@ -26,7 +28,7 @@ const TABS = [
   { id: 'cart', to: '/panier', label: 'Panier', icon: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>' },
   { id: 'contact', to: '/contact', label: 'Contact', icon: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>' },
 ];
-const tabFor = (a) => (!a ? 'home' : a === 'boutique' || a === 'produit' ? 'shop' : a === 'panier' ? 'cart' : a === 'contact' ? 'contact' : null);
+const tabFor = (a) => (!a ? 'home' : a === 'boutique' || a === 'produit' || a === 'marques' ? 'shop' : a === 'panier' ? 'cart' : a === 'contact' ? 'contact' : null);
 
 function TabBar({ onSearch, search }) {
   const { parts } = useRoute();
@@ -38,7 +40,7 @@ function TabBar({ onSearch, search }) {
   useEffect(() => {
     if (bar.current || !window.LiquidTabbar) return;
     bar.current = window.LiquidTabbar.create({
-      tabs: TABS, active: curRef.current || 'home', label: 'Navigation principale',
+      tabs: TABS.map((x) => ({ ...x, label: t(x.label) })), active: curRef.current || 'home', label: t('Navigation principale'),
       onSelect: (id) => {
         if (id === 'search') { onSearch(); return; }
         const t = TABS.find((x) => x.id === id);
@@ -49,6 +51,8 @@ function TabBar({ onSearch, search }) {
   }, [onSearch]);
   useEffect(() => { if (bar.current) bar.current.select(search ? 'search' : cur || 'home'); }, [cur, search]);
   useEffect(() => { bar.current?.badge('cart', count); }, [count]);
+  const lang = useLang();
+  useEffect(() => { bar.current?.setLabels(Object.fromEntries(TABS.map((x) => [x.id, t(x.label)]))); }, [lang]);
   useEffect(() => { bar.current?.hide(parts[0] === 'commande'); }, [parts]);
   return null;
 }
@@ -57,11 +61,12 @@ export default function App() {
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const { path } = useRoute();
+  useLang(); // toute l'interface se met à jour quand la langue change
   useEffect(() => { setMenu(false); setSearch(false); }, [path]);
   const openSearch = useRef(() => setSearch(true)).current;
   return (
     <>
-      <a className="skip" href="#main">Aller au contenu</a>
+      <a className="skip" href="#main">{t('Aller au contenu')}</a>
       <AnnounceBar />
       <Header onMenu={() => setMenu(true)} onSearch={() => setSearch(true)} />
       <main id="main" key={path}>

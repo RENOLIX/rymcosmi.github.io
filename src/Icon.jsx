@@ -4,7 +4,7 @@ import {
   Add01Icon, Alert02Icon, ArrowDown01Icon, ArrowLeft01Icon, ArrowLeft02Icon, ArrowRight01Icon, ArrowRight02Icon,
   BubbleChatIcon, Call02Icon, Cancel01Icon, Clock01Icon, Delete02Icon, DeliveryTruck01Icon, DropletIcon, GiftIcon,
   Home01Icon, InstagramIcon, Leaf01Icon, Location01Icon, Mail01Icon, Menu02Icon, MinusSignIcon, Money03Icon,
-  PackageIcon, Search01Icon, SecurityCheckIcon, ShoppingBag02Icon, SparklesIcon, Store01Icon, Tick02Icon, TiktokIcon,
+  Facebook02Icon, PackageIcon, Search01Icon, SecurityCheckIcon, ShoppingBag02Icon, SparklesIcon, Store01Icon, Tick02Icon, TiktokIcon,
   WhatsappIcon
 } from '@hugeicons/core-free-icons';
 
@@ -29,6 +29,7 @@ const MAP = {
   whatsapp: WhatsappIcon,
   instagram: InstagramIcon,
   tiktok: TiktokIcon,
+  facebook: Facebook02Icon,
   phone: Call02Icon,
   mail: Mail01Icon,
   pin: Location01Icon,
@@ -43,6 +44,7 @@ const MAP = {
   gift: GiftIcon
 };
 
+const DIR = new Set(['arrow', 'arrowLeft', 'chevron', 'chevronLeft']);
 export default function Icon({ name, size = 20, stroke = 1.5, className = '', title }) {
   return (
     <HugeiconsIcon
@@ -50,7 +52,7 @@ export default function Icon({ name, size = 20, stroke = 1.5, className = '', ti
       size={size}
       strokeWidth={stroke}
       color="currentColor"
-      className={'icon ' + className}
+      className={'icon ' + (DIR.has(name) ? 'icon--dir ' : '') + className}
       aria-hidden={title ? undefined : true}
       aria-label={title}
     />

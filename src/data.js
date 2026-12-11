@@ -1,18 +1,21 @@
 /* Données de la boutique : produits, livraison, contact.
    Tout ce qui est propre à la boutique se modifie ici. */
 
+import { isAr, ltr } from './i18n.js';
+
 export const BASE = import.meta.env.BASE_URL;
 export const img = (name) => `${BASE}img/${name}`;
 
-/* Coordonnées : valeurs d'exemple, à remplacer par les vraies */
+/* Coordonnées de la boutique */
 export const SHOP = {
   name: 'Rzm Beauty',
   fullName: 'Rzm Beauty Makeup',
-  phone: '0555 12 34 56',
-  phoneIntl: '213555123456',
+  phone: '0556 63 27 95',
+  phoneIntl: '213556632795',
   email: 'contact@rzmbeauty.dz',
-  instagram: 'rzm.beautymakeup',
-  tiktok: 'rzm.beautymakeup',
+  instagram: 'rzm_shopping',
+  instagramUrl: 'https://www.instagram.com/rzm_shopping',
+  facebookUrl: 'https://www.facebook.com/share/1AHB1txVt5/',
   city: 'Alger, Algérie',
   hours: 'Samedi au jeudi, 9 h à 19 h'
 };
@@ -165,7 +168,7 @@ export const findProduct = (id) => {
 export const ROUTINE = ['anua-azelaic-acid-10-hyaluron-serum-rougeurs', 'numbuzin-no9-nad-bio-lifting-sil-essence', 'dr-althea-345-relief-cream'];
 
 const dzd = new Intl.NumberFormat('fr-DZ', { maximumFractionDigits: 0 });
-export const fmt = (n) => `${dzd.format(n).replace(/ | /g, ' ')} DA`;
+export const fmt = (n) => ltr(`${dzd.format(n).replace(/ | /g, ' ')} DA`);
 
 /* ===== Livraison par wilaya (tarifs indicatifs, à ajuster) =====
    bureau : retrait au bureau du transporteur ; domicile : livraison à l'adresse.
@@ -194,10 +197,17 @@ const W = [
   [45, 'Naâma', 'sud'], [46, 'Aïn Témouchent', 'nord'], [47, 'Ghardaïa', 'sud'], [48, 'Relizane', 'nord'],
   [49, 'Timimoun', 'grandSud'], [50, 'Bordj Badji Mokhtar', 'extreme'], [51, 'Ouled Djellal', 'sud'], [52, 'Béni Abbès', 'grandSud'],
   [53, 'In Salah', 'grandSud'], [54, 'In Guezzam', 'extreme'], [55, 'Touggourt', 'sud'], [56, 'Djanet', 'grandSud'],
-  [57, "El M'Ghair", 'sud'], [58, 'El Menia', 'sud']
+  [57, "El M'Ghair", 'sud'], [58, 'El Menia', 'sud'],
+  /* nouvelles wilayas (novembre 2025) */
+  [59, 'Aflou', 'sud'], [60, 'El Abiodh Sidi Cheikh', 'sud'], [61, 'El Aricha', 'nord'], [62, 'El Kantara', 'sud'],
+  [63, 'Barika', 'nord'], [64, 'Bou Saâda', 'nord'], [65, 'Bir El Ater', 'nord'], [66, 'Ksar El Boukhari', 'centre'],
+  [67, 'Ksar Chellala', 'nord'], [68, 'Aïn Oussara', 'sud'], [69, 'Messaad', 'sud']
 ];
 
-export const WILAYAS = W.map(([code, name, zone]) => ({ code, name, ...ZONES[zone] }));
+const W_AR = ["أدرار","الشلف","الأغواط","أم البواقي","باتنة","بجاية","بسكرة","بشار","البليدة","البويرة","تمنراست","تبسة","تلمسان","تيارت","تيزي وزو","الجزائر","الجلفة","جيجل","سطيف","سعيدة","سكيكدة","سيدي بلعباس","عنابة","قالمة","قسنطينة","المدية","مستغانم","المسيلة","معسكر","ورقلة","وهران","البيض","إليزي","برج بوعريريج","بومرداس","الطارف","تندوف","تيسمسيلت","الوادي","خنشلة","سوق أهراس","تيبازة","ميلة","عين الدفلى","النعامة","عين تموشنت","غرداية","غليزان","تيميمون","برج باجي مختار","أولاد جلال","بني عباس","عين صالح","عين قزام","تقرت","جانت","المغير","المنيعة","أفلو","الأبيض سيدي الشيخ","العريشة","القنطرة","بريكة","بوسعادة","بير العاتر","قصر البخاري","قصر الشلالة","عين وسارة","مسعد"];
+export const WILAYAS = W.map(([code, name, zone]) => ({ code, name, ar: W_AR[code - 1], ...ZONES[zone] }));
+/* Nom de la wilaya dans la langue choisie */
+export const wName = (w) => (w ? (isAr() ? w.ar : w.name) : '');
 export const wilayaByCode = (code) => WILAYAS.find((w) => w.code === Number(code));
 export const pad = (n) => String(n).padStart(2, '0');
 
@@ -211,17 +221,14 @@ import BRANDS from './brands.json';
 const cut = BRANDS.findIndex((b) => b.name === 'ADVANCED CLS');
 export const BRANDS_KBEAUTY = BRANDS.slice(0, cut);
 export const BRANDS_PHARMA = BRANDS.slice(cut);
-/* Marques en boutique : le logo mène vers le produit */
-export const BRAND_LINKS = {
-  ANUA: 'anua-azelaic-acid-10-hyaluron-serum-rougeurs',
-  NUMBUZIN: 'numbuzin-no9-nad-bio-lifting-sil-essence',
-  'DR.ALTHEA': 'dr-althea-345-relief-cream'
-};
+/* ---------- Marques : chaque marque a sa page (/boutique?marque=slug) ---------- */
+export const brandSlug = (name) => String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+const BRAND_ALIAS = { advancedcls: 'advancedclinicals' };
 
 export const FAQ = [
   ['Vos produits sont-ils originaux ?', 'Oui. Chaque soin est importé de Corée et vendu dans son emballage d’origine, scellé. Nous ne vendons ni copie ni produit reconditionné.'],
   ['Comment se passe le paiement ?', 'Vous payez en espèces à la réception de votre colis, au livreur ou au bureau de livraison. Aucune carte bancaire n’est demandée.'],
-  ['En combien de temps vais-je recevoir ma commande ?', 'Comptez 24 à 48 h pour Alger et 2 à 5 jours pour les autres wilayas. Les 58 wilayas sont desservies.'],
+  ['En combien de temps vais-je recevoir ma commande ?', 'Comptez 24 à 48 h pour Alger et 2 à 5 jours pour les autres wilayas. Les 69 wilayas sont desservies.'],
   ['Quel soin choisir pour ma peau ?', 'Écrivez-nous sur WhatsApp ou Instagram avec une photo et vos préoccupations : nous vous conseillons gratuitement avant toute commande.'],
   ['Et si mon colis arrive abîmé ?', 'Vérifiez votre colis devant le livreur. Si un produit est endommagé, contactez-nous le jour même sur WhatsApp avec une photo : nous trouvons une solution ensemble.']
 ];
@@ -237,3 +244,17 @@ walk(CATEGORIES, []);
 export const findCategory = (slug) => flat.find((c) => c.slug === slug);
 const below = (c) => [c.slug, ...(c.children || []).flatMap(below)];
 export const inCategory = (p, slug) => { const c = findCategory(slug); if (!c) return false; const set = below(c); return p.categories.some((x) => set.includes(x)); };
+
+/* Liste des marques en boutique (nom, slug, nombre de produits), de A à Z */
+const brandMap = new Map();
+PRODUCTS.forEach((p) => {
+  const k = brandSlug(p.brand);
+  if (!k) return;
+  const b = brandMap.get(k) || { name: p.brand, slug: k, count: 0 };
+  b.count += 1;
+  brandMap.set(k, b);
+});
+export const BRAND_LIST = [...brandMap.values()].sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }));
+export const findBrand = (slug) => brandMap.get(slug);
+/* Page marque d'un logo de la bande défilante (null si la marque n'a pas de produit) */
+export const logoBrand = (logoName) => { const k = brandSlug(logoName); const s = BRAND_ALIAS[k] || k; return brandMap.has(s) ? s : null; };

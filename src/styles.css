@@ -1014,3 +1014,88 @@ nav.lg-tabbar.lg-tabbar { --lg-ink: #111111; --lg-tint: #111111; --font: var(--s
   .banner__cta .glass-btn__label { gap: 5px; }
   .banner__cta .icon { width: 12px; height: 12px; }
 }
+
+/* ============================================================
+   Sélecteur de langue
+   ============================================================ */
+.lang { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: #f1f1f1; box-shadow: inset 0 0 0 1px var(--line); }
+.lang button { height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #6e6e6e; transition: background .2s, color .2s; }
+.lang button[lang="ar"] { font-family: 'Cairo', var(--sans); font-size: 13.5px; }
+.lang button.is-on { background: #111111; color: #fff; }
+.lang--header { margin-inline-end: 6px; }
+.lang--menu { display: flex; margin: 14px 24px 4px; }
+.lang--menu button { flex: 1; height: 40px; font-size: 14.5px; }
+@media (max-width: 1060px) { .lang--header { display: none; } }
+
+/* ============================================================
+   Page Marques
+   ============================================================ */
+.brands-page__search { max-width: 520px; margin: 0 0 28px; }
+.brands-page__group { display: grid; grid-template-columns: 56px 1fr; gap: 10px 20px; padding: 18px 0; border-top: 1px solid var(--line); }
+.brands-page__letter { font-size: 28px; font-weight: 700; line-height: 1; }
+.brands-page__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 2px 18px; }
+.brands-page__list a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; font-size: 15px; font-weight: 600; border-bottom: 1px solid transparent; }
+.brands-page__list a span { font-size: 12.5px; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.brands-page__list a:hover { color: var(--rose-deep); border-bottom-color: var(--line); }
+@media (max-width: 760px) { .brands-page__group { grid-template-columns: 1fr; gap: 6px; } .brands-page__list { grid-template-columns: 1fr 1fr; } }
+.toolbar__selects { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.card__brand a:hover, .buy__brand a:hover { color: var(--rose-deep); }
+
+/* ============================================================
+   Arabe : sens de lecture de droite à gauche
+   Les titres des produits, prix, numéros et e-mails restent en LTR.
+   ============================================================ */
+html[lang="ar"] body, html[lang="ar"] button, html[lang="ar"] input, html[lang="ar"] select, html[lang="ar"] textarea,
+html[lang="ar"] .h1, html[lang="ar"] .h2, html[lang="ar"] .hero__title, html[lang="ar"] .glass-surface__content,
+html[lang="ar"] .lg-tabbar, html[lang="ar"] nav.lg-tabbar.lg-tabbar { font-family: 'Cairo', var(--sans); --font: 'Cairo', var(--sans); }
+html[lang="ar"] * { letter-spacing: 0 !important; }
+html[lang="ar"] .h1, html[lang="ar"] .h2, html[lang="ar"] .hero__title { line-height: 1.35; }
+html[lang="ar"] .card__name, html[lang="ar"] .buy__name, html[lang="ar"] .line__name, html[lang="ar"] .ptitle, html[lang="ar"] .card__brand, html[lang="ar"] .buy__brand { font-family: var(--sans); }
+/* titres des produits : écrits en français, alignés à droite comme le reste */
+[dir="rtl"] .card__name, [dir="rtl"] .buy__name, [dir="rtl"] .ptitle, [dir="rtl"] .line__name > a, [dir="rtl"] .card__brand, [dir="rtl"] .buy__brand { unicode-bidi: plaintext; text-align: right; }
+[dir="rtl"] .price, [dir="rtl"] .buy__price strong, [dir="rtl"] input[type="tel"], [dir="rtl"] input[inputmode="tel"], [dir="rtl"] input[type="email"] { direction: ltr; unicode-bidi: isolate; }
+[dir="rtl"] input[inputmode="tel"], [dir="rtl"] .card .price { text-align: right; }
+[dir="rtl"] .co-step .input { text-align: center; }
+/* flèches et chevrons dans le sens de lecture */
+[dir="rtl"] .icon--dir { transform: scaleX(-1); }
+[dir="rtl"] .more-link:hover .icon, [dir="rtl"] .concern__link:hover .concern__go .icon, [dir="rtl"] .needs a:hover .icon:last-child { transform: scaleX(-1) translateX(4px); }
+/* bandeau des marques : défile toujours de la même façon */
+[dir="rtl"] .marquee { direction: ltr; }
+/* tiroirs : menu à droite, panier à gauche */
+[dir="rtl"] .sheet--left .sheet__panel { left: auto; right: 0; transform: translateX(102%); border-radius: 28px 0 0 28px; }
+[dir="rtl"] .sheet--right .sheet__panel { right: auto; left: 0; transform: translateX(-102%); border-radius: 0 28px 28px 0; }
+[dir="rtl"] .sheet.is-open .sheet__panel { transform: none; }
+[dir="rtl"] .sheet__head { padding: 14px 22px 14px 14px; }
+[dir="rtl"] .menu__nav > a, [dir="rtl"] .menu__group--top { transform: translateX(14px); }
+[dir="rtl"] .sheet.is-open .menu__nav > a, [dir="rtl"] .sheet.is-open .menu__group--top { transform: none; }
+[dir="rtl"] .menu__nav a, [dir="rtl"] .menu__nav > a.menu__top { text-transform: none; }
+[dir="rtl"] .menu__row button { margin-right: 0; margin-left: -10px; }
+[dir="rtl"] .menu__children--line { margin: 2px 2px 8px 0; padding: 2px 26px 2px 0; border-left: 0; border-right: 1px solid var(--line); }
+[dir="rtl"] .menu__children--line .menu__children--line { padding-left: 0; padding-right: 18px; }
+/* en-tête */
+[dir="rtl"] .header__nav--right { margin-right: 0; margin-left: 8px; }
+[dir="rtl"] .nav-link::after { transform-origin: right; }
+[dir="rtl"] .cart-btn__count { right: auto; left: 1px; }
+[dir="rtl"] .skip { left: auto; right: 12px; }
+/* listes, tableaux, formulaires */
+[dir="rtl"] .promises li + li { border-left: 0; border-right: 1px solid var(--line); }
+[dir="rtl"] .promises--compact li + li { border-right: 0; }
+[dir="rtl"] .promises--compact li:nth-child(2n) { border-left: 0; border-right: 1px solid var(--line); }
+@media (max-width: 900px) { [dir="rtl"] .promises li:nth-child(3) { border-right: 0; } }
+[dir="rtl"] .acc__head, [dir="rtl"] .thanks__card, [dir="rtl"] .step { text-align: right; }
+[dir="rtl"] .summary__row span:last-child { text-align: left; }
+[dir="rtl"] .sort .icon, [dir="rtl"] .select .icon { right: auto; left: 14px; }
+[dir="rtl"] .sort select, [dir="rtl"] .select select { padding-left: 40px; padding-right: 14px; }
+[dir="rtl"] .estimate__pick .icon:last-child { right: auto; left: 10px; }
+[dir="rtl"] .opt { margin-left: 0; margin-right: 4px; }
+[dir="rtl"] .combo__input { padding-right: 14px; padding-left: 44px; }
+[dir="rtl"] .combo__toggle { right: auto; left: 0; }
+[dir="rtl"] .mini-lines__img b { right: auto; left: -6px; }
+[dir="rtl"] .card__type { left: auto; right: 16px; }
+[dir="rtl"] .menu__product em { padding-right: 0; padding-left: 6px; }
+[dir="rtl"] .desc p { text-align: right; }
+[dir="rtl"] .desc p[dir="ltr"] { text-align: left; }
+/* bouton de la bannière : il reste sous la signature (image non inversée) */
+[dir="rtl"] .banner__cta { left: 69.6%; right: auto; }
+/* l'arabe ne s'écrit pas en majuscules : on garde une graisse lisible */
+html[lang="ar"] .h1, html[lang="ar"] .h2, html[lang="ar"] .hero__title, html[lang="ar"] .co-step legend, html[lang="ar"] .empty h3 { font-weight: 800; }
