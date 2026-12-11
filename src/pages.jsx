@@ -78,6 +78,12 @@ export function Home() {
         </div>
       </section>
 
+      <section className="banner" aria-label="SKIN1004 Madagascar Centella">
+        <Link to="/produit/madagascar-centella-teca-soothing-toner-210-ml" className="banner__link">
+          <img src={img("banner-skin1004.webp")} width="1672" height="941" loading="lazy" decoding="async" alt="SKIN1004 Madagascar Centella Teca Soothing Toner : apaisement, hydratation, éclat naturel" />
+        </Link>
+      </section>
+
       <section className="section faq" aria-labelledby="t-faq">
         <div className="faq__side">
           <h2 id="t-faq" className="h2">Vos questions</h2>

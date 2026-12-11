@@ -996,3 +996,10 @@ nav.lg-tabbar.lg-tabbar { --lg-ink: #111111; --lg-tint: #111111; --font: var(--s
 @media (min-width: 761px) {
   .hero--photo img { height: clamp(420px, 68vh, 620px); object-fit: cover; object-position: 50% 22%; }
 }
+
+/* ===== Bannière bord à bord (accueil, avant « Vos questions ») ===== */
+.banner { margin-top: clamp(48px, 7vw, 96px); padding: 0; }
+.banner__link { display: block; border-radius: 18px; overflow: hidden; transition: opacity .25s; }
+.banner__link:hover { opacity: .94; }
+.banner img { display: block; width: 100%; height: auto; }
+@media (max-width: 760px) { .banner__link { border-radius: 12px; } }
