@@ -29,6 +29,23 @@ export function Home() {
             <img src={img("hero-pc.webp")} width="1649" height="954" alt="Soins coréens numbuzin, Anua, medicube, Arencia et SKIN1004" fetchPriority="high" decoding="async" />
           </picture>
         </Link>
+        <div className="hero__inner hero__inner--text">
+          <div className="hero__copy">
+            <h2 className="hero__title">La beauté <em>originale</em>, livrée chez vous.</h2>
+            <p className="hero__lead">
+              Soins coréens, dermocosmétique et maquillage, sélectionnés pour leur efficacité.
+              Paiement à la livraison dans les 58 wilayas.
+            </p>
+            <div className="hero__ctas">
+              <GlassButton to="/boutique" variant="rose" size="lg">Voir la boutique <Icon name="arrow" size={19} /></GlassButton>
+              <GlassButton to="/contact" variant="light" size="lg">Demander un conseil</GlassButton>
+            </div>
+            <ul className="hero__proof">
+              <li><Icon name="cash" size={18} />Paiement à la livraison</li>
+              <li><Icon name="shield" size={18} />Produits originaux</li>
+            </ul>
+          </div>
+        </div>
       </section>
 
       <section className="brands" aria-label="Nos marques">

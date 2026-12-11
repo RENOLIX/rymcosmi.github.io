@@ -949,3 +949,9 @@ nav.lg-tabbar.lg-tabbar { --lg-ink: #111111; --lg-tint: #111111; --font: var(--s
   body.has-glassbar .footer__bottom { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   body.has-glassbar .sticky-buy { bottom: calc(82px + env(safe-area-inset-bottom)); }
 }
+
+/* Texte du hero gardé, sous la photo */
+.hero--photo .hero__inner--text { grid-template-columns: 1fr; padding-top: clamp(32px, 5vw, 64px); padding-bottom: clamp(36px, 5vw, 70px); }
+.hero--photo .hero__copy { text-align: center; }
+.hero--photo .hero__lead { margin-left: auto; margin-right: auto; }
+.hero--photo .hero__ctas, .hero--photo .hero__proof { justify-content: center; }
