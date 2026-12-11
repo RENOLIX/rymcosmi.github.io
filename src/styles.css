@@ -994,5 +994,5 @@ nav.lg-tabbar.lg-tabbar { --lg-ink: #111111; --lg-tint: #111111; --font: var(--s
 
 /* ===== Hero un peu moins haut sur ordinateur ===== */
 @media (min-width: 761px) {
-  .hero--photo img { height: clamp(420px, 68vh, 620px); object-fit: cover; object-position: 50% 55%; }
+  .hero--photo img { height: clamp(420px, 68vh, 620px); object-fit: cover; object-position: 50% 22%; }
 }
