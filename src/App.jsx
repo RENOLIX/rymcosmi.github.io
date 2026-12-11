@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useRoute } from './store.jsx';
+import { useEffect, useRef, useState } from 'react';
+import { go, useRoute, useStore } from './store.jsx';
 import { AnnounceBar, CartDrawer, Footer, Header, MenuDrawer, SearchPanel, Toast } from './ui.jsx';
 import { CartPage, Checkout, Contact, Delivery, Home, NotFound, ProductPage, Shop, Terms, Thanks } from './pages.jsx';
 
@@ -18,11 +18,47 @@ function Page() {
   return <NotFound />;
 }
 
+/* Barre de navigation en verre liquide (« effet glace »), en bas de l'écran sur téléphone et tablette */
+const TABS = [
+  { id: 'home', to: '/', label: 'Accueil', icon: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>' },
+  { id: 'shop', to: '/boutique', label: 'Boutique', icon: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>' },
+  { id: 'search', label: 'Recherche', icon: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>' },
+  { id: 'cart', to: '/panier', label: 'Panier', icon: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>' },
+  { id: 'contact', to: '/contact', label: 'Contact', icon: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>' },
+];
+const tabFor = (a) => (!a ? 'home' : a === 'boutique' || a === 'produit' ? 'shop' : a === 'panier' ? 'cart' : a === 'contact' ? 'contact' : null);
+
+function TabBar({ onSearch, search }) {
+  const { parts } = useRoute();
+  const { count } = useStore();
+  const bar = useRef(null);
+  const cur = tabFor(parts[0]);
+  const curRef = useRef(cur);
+  curRef.current = cur;
+  useEffect(() => {
+    if (bar.current || !window.LiquidTabbar) return;
+    bar.current = window.LiquidTabbar.create({
+      tabs: TABS, active: curRef.current || 'home', label: 'Navigation principale',
+      onSelect: (id) => {
+        if (id === 'search') { onSearch(); return; }
+        const t = TABS.find((x) => x.id === id);
+        if (t?.to) go(t.to);
+      },
+    });
+    document.body.classList.add('has-glassbar');
+  }, [onSearch]);
+  useEffect(() => { if (bar.current) bar.current.select(search ? 'search' : cur || 'home'); }, [cur, search]);
+  useEffect(() => { bar.current?.badge('cart', count); }, [count]);
+  useEffect(() => { bar.current?.hide(parts[0] === 'commande'); }, [parts]);
+  return null;
+}
+
 export default function App() {
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const { path } = useRoute();
   useEffect(() => { setMenu(false); setSearch(false); }, [path]);
+  const openSearch = useRef(() => setSearch(true)).current;
   return (
     <>
       <a className="skip" href="#main">Aller au contenu</a>
@@ -36,6 +72,7 @@ export default function App() {
       <SearchPanel open={search} onClose={() => setSearch(false)} />
       <CartDrawer />
       <Toast />
+      <TabBar onSearch={openSearch} search={search} />
     </>
   );
 }

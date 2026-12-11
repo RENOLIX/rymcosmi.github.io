@@ -21,33 +21,14 @@ export function Home() {
   useTitle(null, 'Rzm Beauty : soins coréens et dermocosmétique originaux. Paiement à la livraison dans les 58 wilayas.');
   return (
     <>
-      <section className="hero">
-        <div className="hero__glow" aria-hidden="true"><i /><i /><i /><i /></div>
-        <div className="hero__inner">
-          <div className="hero__copy">
-            <h1 className="hero__title">La beauté <em>originale</em>, livrée chez vous.</h1>
-            <p className="hero__lead">
-              Soins coréens, dermocosmétique et maquillage, sélectionnés pour leur efficacité.
-              Paiement à la livraison dans les 58 wilayas.
-            </p>
-            <div className="hero__ctas">
-              <GlassButton to="/boutique" variant="rose" size="lg">Voir la boutique <Icon name="arrow" size={19} /></GlassButton>
-              <GlassButton to="/contact" variant="light" size="lg">Demander un conseil</GlassButton>
-            </div>
-            <ul className="hero__proof">
-              <li><Icon name="cash" size={18} />Paiement à la livraison</li>
-              <li><Icon name="shield" size={18} />Produits originaux</li>
-            </ul>
-          </div>
-          <div className="hero__stage">
-            {PRODUCTS.slice(0, 3).map((p, k) => (
-              <Link key={p.slug} to={`/produit/${p.slug}`} className={`arch arch--${k}`} style={{ '--k': k }} aria-label={`${p.brand} ${p.name}`}>
-                <span className="arch__frame"><img src={img(p.imageTall)} alt="" width="1000" height="1000" fetchPriority={k === 1 ? 'high' : undefined} /></span>
-                <span className="arch__tag"><strong>{p.brand}</strong></span>
-              </Link>
-            ))}
-          </div>
-        </div>
+      <section className="hero hero--photo">
+        <h1 className="sr-only">Rzm Beauty Makeup : la beauté originale, livrée chez vous</h1>
+        <Link to="/boutique" className="hero__photo" aria-label="Voir la boutique">
+          <picture>
+            <source media="(max-width: 760px)" srcSet={img("hero-mobile.webp")} width="1024" height="1536" />
+            <img src={img("hero-pc.webp")} width="1649" height="954" alt="Soins coréens numbuzin, Anua, medicube, Arencia et SKIN1004" fetchPriority="high" decoding="async" />
+          </picture>
+        </Link>
       </section>
 
       <section className="brands" aria-label="Nos marques">
