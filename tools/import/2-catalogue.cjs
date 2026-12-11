@@ -176,7 +176,7 @@ for (const p of all) {
   if (MINE.some((r) => r.test(T))) { stats.mine++; continue; }
   if (/HUAWEI|BLUETOOTH|BLUTOOTH|SPEAKER|MONTRE CONNECT|ECOUTEUR|CHARGEUR|POWER ?BANK|ASPIRATEUR|DEFROISSEUR|CLE USB|DISQUE DUR/.test(T)) { stats.elec++; continue; }
   const fashion = inC(h, ...FASHION_C) || !!p.product_type;
-  if (fashion && KNOCKOFF.test(T)) { stats.knock++; continue; }
+  if (fashion) { stats.knock++; continue; } // mode, lunettes et maison retirés de la boutique
   if (!p.images.length) { stats.skipped++; continue; }
   let cats;
   if (fashion) cats = fashionType(T);

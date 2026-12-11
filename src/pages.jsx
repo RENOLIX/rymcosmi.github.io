@@ -155,28 +155,6 @@ export function Shop() {
 }
 
 /* ================================================================ Fiche produit */
-function DeliveryEstimate() {
-  const [code, setCode] = useState('16');
-  const w = wilayaByCode(code);
-  return (
-    <div className="estimate">
-      <label className="estimate__pick">
-        <Icon name="truck" size={20} />
-        <span>Livraison vers</span>
-        <select value={code} onChange={(e) => setCode(e.target.value)} aria-label="Choisir votre wilaya">
-          {WILAYAS.map((x) => <option key={x.code} value={x.code}>{pad(x.code)} · {x.name}</option>)}
-        </select>
-        <Icon name="chevronDown" size={16} />
-      </label>
-      <div className="estimate__rows">
-        <span>À domicile<strong>{fmt(w.domicile)}</strong></span>
-        <span>Au bureau<strong>{w.bureau ? fmt(w.bureau) : 'Indisponible'}</strong></span>
-        <span>Délai<strong>{w.delay}</strong></span>
-      </div>
-    </div>
-  );
-}
-
 function useDescription(p) {
   const [d, setD] = useState(null);
   useEffect(() => {
@@ -280,7 +258,6 @@ export function ProductPage({ slug }) {
           </div>
           <GlassButton variant="light" size="lg" block onClick={() => buy(true)}>Commander maintenant <Icon name="arrow" size={19} /></GlassButton>
 
-          <DeliveryEstimate />
           <Promises compact />
         </div>
       </div>

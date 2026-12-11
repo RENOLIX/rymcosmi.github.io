@@ -883,3 +883,20 @@ html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
 .more__btn:hover { background: #14110e; color: #fff; }
 a.add-btn { display: inline-flex; align-items: center; justify-content: center; color: #fff; text-transform: uppercase; }
 .card__media img { object-fit: contain; }
+
+/* Garanties : icônes et texte en noir ; bandeau du haut : icônes et texte en blanc */
+.promises li, .promises strong, .promises li > span:last-child { color: #14110e; }
+.promises .promises__icon, .promises li:nth-child(n) .promises__icon, .promises .icon { color: #14110e !important; background: none !important; }
+.announce, .announce span, .announce .icon { color: #fff !important; }
+
+/* Anti-débordement : aucune colonne ne peut dépasser l'écran (un bouton au texte long
+   élargissait toute la fiche produit et décalait la page vers la droite) */
+body { overflow-x: clip; }
+.product__main > *, .buy > *, .buy__actions > *, .grid > *, .page > * { min-width: 0; }
+.buy__actions { flex-wrap: wrap; }
+.buy__actions .glass-btn { flex: 1 1 200px; min-width: 0; }
+.glass-btn .glass-surface__content { white-space: normal; text-align: center; line-height: 1.2; }
+@media (max-width: 640px) {
+  .glass-btn--lg .glass-surface--css .glass-surface__content { padding: 0 18px; }
+  .glass-btn .glass-surface__content, .glass-btn--lg .glass-surface__content { font-size: 12.5px; letter-spacing: .03em; }
+}
