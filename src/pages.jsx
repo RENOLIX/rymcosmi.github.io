@@ -5,6 +5,7 @@ import {
   BASE, BRAND_LIST, brandSlug, BRANDS_KBEAUTY, CATEGORIES, CONCERNS, findBrand, findCategory, inCategory, DELIVERY_MODES, FAQ, findProduct, fmt, img, pad, PRODUCTS, SHOP, waLink, wName, WILAYAS, wilayaByCode
 } from './data.js';
 import { isAr, ltr, pickParagraphs, t, useLang } from './i18n.js';
+import LOGOS from './brandLogos.json';
 import { getOrder, go, Link, newOrderNumber, saveOrder, useRoute, useStore } from './store.jsx';
 import {
   Accordion, BrandMarquee, CartLine, EmptyCart, GlassButton, ProductCard, Promises, QtyStepper
@@ -18,16 +19,36 @@ function useTitle(title, description) {
   }, [title, description, lang]);
 }
 
+/* En-tête d'une page marque : le logo en grand, centré (ou le nom si pas de logo net) */
+function BrandHero({ brand, cat }) {
+  const l = LOGOS[brand.slug];
+  return (
+    <header className="brand-hero">
+      <h1 className="sr-only">{brand.name}{cat ? ` · ${t(cat.label)}` : ''}</h1>
+      {l ? (
+        <img className={'brand-hero__logo' + (l[2] ? ' brand-hero__logo--tile' : '')} src={img(`brands-hd/${brand.slug}.webp`)} width={l[0]} height={l[1]}
+          style={{ width: Math.round(l[0] / 1.5), aspectRatio: `${l[0]} / ${l[1]}` }} alt={brand.name} decoding="async" fetchPriority="high" />
+      ) : (
+        <p className="brand-hero__name" aria-hidden="true"><bdi dir="ltr">{brand.name}</bdi></p>
+      )}
+      {cat ? <p className="brand-hero__cat">{t(cat.label)}</p> : null}
+    </header>
+  );
+}
+
 /* ================================================================ Accueil */
 export function Home() {
   useTitle(null, 'Rzm Beauty : soins coréens et dermocosmétique originaux. Paiement à la livraison dans les 69 wilayas.');
   return (
     <>
+      <section className="brands" aria-label={t('Nos marques')}>
+        <BrandMarquee brands={BRANDS_KBEAUTY} label={t('Marques coréennes')} />
+      </section>
+
       <section className="hero hero--photo">
         <h1 className="sr-only">Rzm Beauty Makeup : {t('la beauté originale, livrée chez vous')}</h1>
         <Link to="/boutique" className="hero__photo" aria-label={t('Voir la boutique')}>
           <picture>
-            <source media="(max-width: 760px)" srcSet={img("hero-mobile.webp")} width="1024" height="1536" />
             <img src={img("hero-pc.webp")} width="1649" height="954" alt="Soins coréens numbuzin, Anua, medicube, Arencia et SKIN1004" fetchPriority="high" decoding="async" />
           </picture>
         </Link>
@@ -47,10 +68,6 @@ export function Home() {
             </ul>
           </div>
         </div>
-      </section>
-
-      <section className="brands" aria-label={t('Nos marques')}>
-        <BrandMarquee brands={BRANDS_KBEAUTY} label={t('Marques coréennes')} />
       </section>
 
       <section className="section promises-band"><Promises /></section>
@@ -127,11 +144,15 @@ export function Shop() {
   }, [soin, sort, cat, brand]);
   return (
     <div className="page">
-      <nav className="crumbs" aria-label={t('Fil d’Ariane')}><Link to="/">{t('Accueil')}</Link><Icon name="chevron" size={14} />{cat || brand ? <><Link to="/boutique">{t('Boutique')}</Link>{brand && <><Icon name="chevron" size={14} /><Link to="/marques">{t('Marques')}</Link>{cat ? <><Icon name="chevron" size={14} /><Link to={withQ('', brand.slug)}>{brand.name}</Link></> : null}</>}{cat && cat.parents.map((x) => <span key={x.slug} className="crumbs__part"><Icon name="chevron" size={14} /><Link to={withQ(x.slug, brand?.slug)}>{t(x.label)}</Link></span>)}<Icon name="chevron" size={14} /><span>{cat ? t(cat.label) : brand.name}</span></> : <span>{t('Boutique')}</span>}</nav>
-      <header className="page__head">
-        <h1 className="h1">{brand && cat ? <>{brand.name} · {t(cat.label)}</> : label || t('Tous nos produits')}</h1>
-        <p>{brand ? t('Tous les produits {b} originaux, paiement à la livraison partout en Algérie.', { b: brand.name }) : t('Soins, dermocosmétique et maquillage originaux. Paiement à la livraison partout en Algérie.')}</p>
-      </header>
+      {brand ? <BrandHero brand={brand} cat={cat} /> : (
+        <>
+        <nav className="crumbs" aria-label={t('Fil d’Ariane')}><Link to="/">{t('Accueil')}</Link><Icon name="chevron" size={14} />{cat || brand ? <><Link to="/boutique">{t('Boutique')}</Link>{brand && <><Icon name="chevron" size={14} /><Link to="/marques">{t('Marques')}</Link>{cat ? <><Icon name="chevron" size={14} /><Link to={withQ('', brand.slug)}>{brand.name}</Link></> : null}</>}{cat && cat.parents.map((x) => <span key={x.slug} className="crumbs__part"><Icon name="chevron" size={14} /><Link to={withQ(x.slug, brand?.slug)}>{t(x.label)}</Link></span>)}<Icon name="chevron" size={14} /><span>{cat ? t(cat.label) : brand.name}</span></> : <span>{t('Boutique')}</span>}</nav>
+        <header className="page__head">
+          <h1 className="h1">{brand && cat ? <>{brand.name} · {t(cat.label)}</> : label || t('Tous nos produits')}</h1>
+          <p>{brand ? t('Tous les produits {b} originaux, paiement à la livraison partout en Algérie.', { b: brand.name }) : t('Soins, dermocosmétique et maquillage originaux. Paiement à la livraison partout en Algérie.')}</p>
+        </header>
+        </>
+      )}
       <div className="toolbar">
         <div className="chips" role="group" aria-label={t('Catégories')}>
           {(cat ? [{ slug: cat.parents.length ? cat.parents[cat.parents.length - 1].slug : '', label: 'Tout', all: true }, ...(subs || [])] : [{ slug: '', label: 'Tout', all: true }, ...CATEGORIES]).map((c) => {
