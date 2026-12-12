@@ -45,6 +45,7 @@ export default function Products() {
     if (state === 'out' && stockState(p)?.label !== 'Rupture') return false;
     if (state === 'low' && !stockState(p)) return false;
     if (state === 'new' && !p.isNew) return false;
+    if (state === 'best' && !p.best) return false;
     if (words.length) {
       const hay = norm(`${p.name} ${p.brand} ${p.volume} ${p.id}`);
       if (!words.every((w) => hay.includes(w))) return false;
@@ -74,6 +75,7 @@ export default function Products() {
           <option value="online">En ligne</option>
           <option value="offline">Masqués</option>
           <option value="new">Nouveautés</option>
+          <option value="best">Best-sellers</option>
           <option value="low">Stock bas ou rupture</option>
           <option value="out">En rupture</option>
         </Select>
@@ -102,6 +104,7 @@ export default function Products() {
                       <Photo src={p.images[0]} />
                       <span className="apiece__tags">
                         {!p.active && <span className="apill apill--paper">Masqué</span>}
+                        {p.best && <span className="apill apill--ink">Best-seller</span>}
                         {p.isNew && <span className="apill apill--rose">Nouveau</span>}
                         {st && <span className={`apill apill--${st.tone}`}>{st.label}</span>}
                       </span>

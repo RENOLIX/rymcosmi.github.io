@@ -497,4 +497,7 @@ export default {
   "La commande n’est pas partie (connexion). Réessayez, ou commandez sur WhatsApp.": "لم يتم إرسال الطلب (مشكلة اتصال). أعيدي المحاولة أو اطلبي عبر واتساب.",
   "Offerte": "مجاني",
   "Contenu du pack": "محتوى العلبة",
+  "Best-seller": "الأكثر مبيعاً",
+  "Best-sellers": "الأكثر مبيعاً",
+  "Nous écrire sur WhatsApp": "راسلينا على واتساب",
 };

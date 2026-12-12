@@ -1193,3 +1193,51 @@ html.lang-swap .sheet__panel, html.lang-swap .sheet__scrim { transition: none !i
 .buy__pack ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .buy__pack li { display: flex; align-items: center; gap: 8px; font-size: 14.5px; color: var(--ink-2); }
 .buy__pack li svg { flex: none; color: var(--rose); }
+
+/* ===== Logo : plus grand (version grasse logo-bold.webp) ===== */
+.header__inner, .header.is-scrolled .header__inner { height: 92px; }
+.header__logo .logo, .header.is-scrolled .header__logo .logo { height: 80px; }
+@media (max-width: 1100px) {
+  .header__inner, .header.is-scrolled .header__inner { height: 78px; }
+  .header__logo .logo, .header.is-scrolled .header__logo .logo { height: 68px; }
+}
+
+/* ===== Catégories de l'accueil : cartes photo ===== */
+.catcards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1100px) { .catcards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .catcards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+.catcard { display: flex; flex-direction: column; height: 100%; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px var(--line); transition: box-shadow .3s var(--ease), transform .3s var(--ease); }
+.catcard__media { position: relative; display: block; aspect-ratio: 1 / 1; overflow: hidden; isolation: isolate;
+  background: radial-gradient(120% 90% at 30% 10%, #fff7f9 0%, #fbe7ee 55%, #f6d9e3 100%); }
+.catcard__stage { position: absolute; left: 12%; right: 12%; bottom: 9%; height: 22%; border-radius: 14px; background: linear-gradient(180deg, #fffafb, #f8e1e9); box-shadow: 0 18px 30px -18px rgba(180, 38, 82, .35); }
+.catcard__p { position: absolute; display: block; object-fit: contain; mix-blend-mode: multiply; transition: transform .5s var(--ease); }
+.catcard__p--0 { width: 64%; left: 18%; bottom: 7%; z-index: 2; }
+.catcard__p--1 { width: 50%; left: -2%; bottom: 20%; z-index: 1; }
+.catcard__p--2 { width: 50%; right: -2%; bottom: 20%; z-index: 1; }
+.catcard__media--photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+.catcard__label { display: grid; place-items: center; flex: 1; min-height: 58px; padding: 12px 10px; text-align: center; font-family: var(--serif); font-size: clamp(16px, 1.5vw, 19px); font-weight: 600; line-height: 1.2; color: var(--ink); }
+@media (hover: hover) {
+  .catcard:hover { box-shadow: 0 0 0 1px #f1c9d6, 0 18px 40px -26px rgba(180, 38, 82, .45); transform: translateY(-2px); }
+  .catcard:hover .catcard__p--0 { transform: translateY(-3%) scale(1.03); }
+  .catcard:hover .catcard__p--1 { transform: translateX(-3%); }
+  .catcard:hover .catcard__p--2 { transform: translateX(3%); }
+  .catcard:hover .catcard__media--photo img { transform: scale(1.04); }
+}
+.catcard:active { transform: scale(.985); }
+
+/* Pastille Best-seller sur les cartes produit */
+.card__best { background: var(--rose); }
+
+/* ===== Bouton WhatsApp flottant (au-dessus de la barre de nav en verre) ===== */
+.wa-float { position: fixed; z-index: 35; right: 16px; bottom: calc(86px + env(safe-area-inset-bottom)); width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: #25d366; color: #fff; box-shadow: 0 10px 24px -8px rgba(18, 140, 70, .55), 0 0 0 1px rgba(0, 0, 0, .04); transition: transform .25s var(--ease), bottom .45s var(--ease), opacity .25s; -webkit-tap-highlight-color: transparent; }
+.wa-float:active { transform: scale(.92); }
+@media (hover: hover) { .wa-float:hover { transform: scale(1.06); } }
+body.buy-stuck .wa-float { bottom: calc(164px + env(safe-area-inset-bottom)); }
+body.search-open .wa-float { opacity: 0; pointer-events: none; }
+[dir="rtl"] .wa-float { right: auto; left: 16px; }
+@media (min-width: 1101px) { .wa-float, body.buy-stuck .wa-float { right: 28px; bottom: 28px; width: 62px; height: 62px; } [dir="rtl"] .wa-float { left: 28px; right: auto; } }
+@media (prefers-reduced-motion: reduce) { .wa-float, .catcard, .catcard__p { transition: none; } }
+.catcard__mark { position: absolute; left: 22%; top: 18%; width: 56%; height: auto; opacity: .55; z-index: 2; }
+.catcard__p--0 { width: 74%; left: 13%; bottom: 4%; }
+.catcard__p--1 { width: 58%; left: -9%; bottom: 15%; }
+.catcard__p--2 { width: 58%; right: -9%; bottom: 15%; }

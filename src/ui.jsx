@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
-import { allOut, brandSlug, catalogVersion, CATEGORIES, CONCERNS, findBrand, fmt, img, logoBrand, PRODUCTS, SHOP, waLink } from './data.js';
+import { allOut, brandSlug, catalogVersion, CATEGORIES, CONCERNS, findBrand, fmt, img, inCategory, logoBrand, PRODUCTS, SHOP, waLink } from './data.js';
 import { Img } from './media.jsx';
+import COVERS from './catcovers.json';
 import { ltr, setLang, t, useLang } from './i18n.js';
 import { go, Link, useRoute, useStore } from './store.jsx';
 
@@ -42,7 +43,7 @@ export function Logo({ gold = false, className = '' }) {
   return (
     <img
       className={'logo ' + className}
-      src={img(gold ? 'logo-gold.webp' : 'logo.webp')}
+      src={img(gold ? 'logo-gold.webp' : 'logo-bold.webp')}
       alt={SHOP.fullName}
       width="720"
       height="581"
@@ -394,7 +395,7 @@ export function ProductCard({ p, eager = false }) {
     <Reveal className="card">
       <Link to={`/produit/${p.slug}`} className="card__media" aria-label={`${p.brand} ${p.name}`}>
         <Img src={p.image} alt={`${p.brand} ${p.name}`.trim()} width="1000" height="1000" loading={eager ? "eager" : "lazy"} decoding="async" />
-        {out ? <span className="card__out">{t('Épuisé')}</span> : null}
+        {out ? <span className="card__out">{t('Épuisé')}</span> : p.best ? <span className="card__out card__best">{t('Best-seller')}</span> : null}
       </Link>
       <div className="card__info">
         <strong className="price">{p.variants ? t('Dès') + ' ' : ''}{fmt(p.price)}{p.oldPrice > p.price ? <s className="price__old">{fmt(p.oldPrice)}</s> : null}</strong>
@@ -499,5 +500,59 @@ export function Footer() {
         <span>{t('Paiement à la livraison · 69 wilayas')}</span>
       </div>
     </footer>
+  );
+}
+
+/* ================= Cartes catégories de l’accueil (photo) ================= */
+// Photo choisie dans le panel (c.img) ; sinon une mise en scène de 3 produits de la catégorie.
+// COVERS : pour chaque catégorie, 3 produits dont la photo est sur fond blanc (choisis à l’avance)
+function pickTrio(slug) {
+  const chosen = (COVERS[slug] || []).map(([s, i]) => { const p = PRODUCTS.find((x) => x.slug === s); return p && p.images?.[i] ? { slug: p.slug, image: p.images[i] } : null; }).filter(Boolean);
+  if (chosen.length === 3) return chosen;
+  const list = PRODUCTS.filter((p) => p.image && inCategory(p, slug));
+  list.sort((a, b) => Number(Boolean(b.best)) - Number(Boolean(a.best)));
+  const out = [];
+  const brands = new Set();
+  for (const p of list) { if (out.length === 3) break; if (brands.has(p.brand)) continue; brands.add(p.brand); out.push(p); }
+  for (const p of list) { if (out.length === 3) break; if (!out.includes(p)) out.push(p); }
+  return out;
+}
+
+export function CategoryCards() {
+  const v = catalogVersion();
+  const cards = useMemo(() => CATEGORIES.map((c) => ({ c, trio: c.img ? [] : pickTrio(c.slug) })), [v]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <ul className="catcards">
+      {cards.map(({ c, trio }) => (
+        <li key={c.slug}>
+          <Link to={`/boutique?cat=${c.slug}`} className="catcard">
+            <span className={`catcard__media${c.img ? ' catcard__media--photo' : ''}`} aria-hidden="true">
+              {c.img ? (
+                <Img src={c.img} alt="" width="600" height="600" loading="lazy" decoding="async" />
+              ) : (
+                <>
+                  <span className="catcard__stage" />
+                  {!trio.length && <img className="catcard__mark" src={img('logo-bold.webp')} alt="" width="720" height="581" loading="lazy" />}
+                  {trio.map((p, k) => <Img key={p.slug} className={`catcard__p catcard__p--${k}`} src={p.image} alt="" width="400" height="400" loading="lazy" decoding="async" />)}
+                </>
+              )}
+            </span>
+            <span className="catcard__label">{t(c.label)}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* ================= Bouton WhatsApp flottant ================= */
+export function WhatsAppFloat() {
+  const { parts } = useRoute();
+  useLang();
+  if (parts[0] === 'commande') return null;
+  return (
+    <a className="wa-float" href={waLink(t('Bonjour Rzm Beauty !'))} target="_blank" rel="noopener noreferrer" aria-label={t('Nous écrire sur WhatsApp')}>
+      <Icon name="whatsapp" size={30} />
+    </a>
   );
 }

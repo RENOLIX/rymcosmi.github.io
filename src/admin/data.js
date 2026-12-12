@@ -45,7 +45,7 @@ export function summaryOf(p) {
     v: variants.length ? variants.map((v) => [v.label, Number(v.price) || 0, v.stock === null || v.stock === undefined || v.stock === '' ? null : Number(v.stock)]) : undefined,
     pk: p.format?.type === 'pack' && p.format.items?.length ? p.format.items : undefined,
     i: p.images || [], st: variants.length ? null : (p.stock === null || p.stock === undefined || p.stock === '' ? null : Number(p.stock)),
-    f: p.file || undefined, nw: p.isNew ? 1 : undefined, r: Number(p.rank) || 0, a: p.active === false ? 0 : undefined,
+    f: p.file || undefined, nw: p.isNew ? 1 : undefined, bs: p.best ? 1 : undefined, r: Number(p.rank) || 0, a: p.active === false ? 0 : undefined,
   });
 }
 
@@ -70,7 +70,7 @@ export function useCatalog() {
         out.push({
           id, name: x.n, brand: x.b, price: x.p, oldPrice: x.o || null, volume: x.vol || '', categories: x.c || [],
           variants: (x.v || []).map(([label, price, stock]) => ({ label, price, stock })), stock: x.st ?? null,
-          images: x.i || [], isNew: Boolean(x.nw), rank: x.r || 0, active: x.a !== 0, pack: x.pk || null,
+          images: x.i || [], isNew: Boolean(x.nw), best: Boolean(x.bs), rank: x.r || 0, active: x.a !== 0, pack: x.pk || null,
         });
       } catch { /* fiche illisible */ }
     }

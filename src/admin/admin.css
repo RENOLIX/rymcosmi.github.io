@@ -786,3 +786,10 @@ a.arow:hover { background: #faf9f6; }
 .astock-simple { grid-template-columns: minmax(0, 1fr); }
 .astock-simple > * { max-width: 100%; }
 .astock-simple .abtn, .avariants > .abtn { white-space: normal; text-align: left; height: auto; min-height: 44px; padding-top: .55rem; padding-bottom: .55rem; }
+
+/* Photo de carte catégorie (accueil) */
+.aphoto-box[data-fit="cover"] img { object-fit: cover; }
+.acat-pick { position: relative; display: grid; place-items: center; width: min(260px, 100%); aspect-ratio: 1 / 1; border: 1px dashed var(--line-strong); border-radius: 14px; background: #fff; overflow: hidden; justify-self: start; }
+.acat-pick:not(.is-empty) { border-style: solid; border-color: var(--a-line); }
+.acat-pick .aphoto-box { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
+.acat-pick:disabled { cursor: progress; }

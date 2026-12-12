@@ -1,10 +1,14 @@
-import { useMemo, useState } from 'react';
-import { saveCategories, slugify } from './data.js';
+import { useMemo, useRef, useState } from 'react';
+import { deletePhotos, saveCategories, slugify, uploadPhoto } from './data.js';
+import { Icon } from './icons.jsx';
+import { Photo } from './media.jsx';
+import { useSession } from './session.jsx';
 import { Btn, ConfirmBtn, Empty, Field, IconBtn, PageHead, Sheet, useToast } from './kit.jsx';
 import { SkeletonRows } from './Dashboard.jsx';
 import { useAdminCatalog } from './store.js';
 
-// Arbre : [{ slug, label, ar, children? }] (3 niveaux au plus), enregistré dans settings/categories.
+// Arbre : [{ slug, label, ar, img?, children? }] (img : photo de la carte sur l’accueil, catégories principales)
+// (3 niveaux au plus), enregistré dans settings/categories.
 const clone = (t) => JSON.parse(JSON.stringify(t || []));
 function findPath(tree, slug, path = []) {
   for (let i = 0; i < tree.length; i += 1) {
@@ -98,7 +102,28 @@ function CategorySheet({ edit, tree, count, busy, commit, onClose }) {
   const node = edit.node || null;
   const [label, setLabel] = useState(node?.label || '');
   const [ar, setAr] = useState(node?.ar || '');
+  const [photo, setPhoto] = useState(node?.img || '');
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
+  const { me } = useSession();
+  const toast = useToast();
+  const fresh = useRef([]);
+  const input = useRef(null);
+  const top = node ? findPath(tree, node.slug).length === 1 : !edit.parent;
+  const pick = async (file) => {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const id = await uploadPhoto(file, me?.uid, { square: false, max: 1000 });
+      fresh.current.push(id);
+      setPhoto(id);
+    } catch {
+      toast('Photo non envoyée. Essayez une autre image.', 'error');
+    } finally {
+      setUploading(false);
+    }
+  };
+  const close = () => { deletePhotos(fresh.current); onClose(); };
   const parentPath = node ? findPath(tree, node.slug).slice(0, -1) : null;
   const parentName = edit.parent?.label || (parentPath?.length ? parentPath.reduce((acc, i, k) => (k === 0 ? tree[i] : acc.children[i]), null)?.label : '');
   const used = node ? count.get(node.slug) || 0 : 0;
@@ -113,13 +138,14 @@ function CategorySheet({ edit, tree, count, busy, commit, onClose }) {
       const c = list[path[path.length - 1]];
       c.label = label.trim();
       c.ar = ar.trim();
+      if (top && photo) c.img = photo; else delete c.img;
     } else {
       const taken = new Set(allSlugs(next));
       const base = slugify(edit.parent ? `${edit.parent.slug}-${label}` : label) || 'categorie';
       let slug = base;
       let n = 2;
       while (taken.has(slug)) { slug = `${base}-${n}`; n += 1; }
-      const item = { slug, label: label.trim(), ar: ar.trim() };
+      const item = { slug, label: label.trim(), ar: ar.trim(), ...(top && photo ? { img: photo } : {}) };
       if (edit.parent) {
         const path = findPath(next, edit.parent.slug);
         const list = listAt(next, path);
@@ -127,26 +153,31 @@ function CategorySheet({ edit, tree, count, busy, commit, onClose }) {
         p.children = [...(p.children || []), item];
       } else next.push(item);
     }
-    if (await commit(next, node ? 'Catégorie mise à jour.' : 'Catégorie ajoutée au menu du site.')) onClose();
+    if (await commit(next, node ? 'Catégorie mise à jour.' : 'Catégorie ajoutée au menu du site.')) {
+      const unused = fresh.current.filter((x) => x !== photo);
+      if (node?.img && node.img !== photo) unused.push(node.img);
+      deletePhotos(unused);
+      onClose();
+    }
   };
 
   const remove = async () => {
     const next = clone(tree);
     const path = findPath(next, node.slug);
     listAt(next, path).splice(path[path.length - 1], 1);
-    if (await commit(next, 'Catégorie supprimée.')) onClose();
+    if (await commit(next, 'Catégorie supprimée.')) { deletePhotos([node.img, ...fresh.current]); onClose(); }
   };
 
   return (
-    <Sheet open onClose={onClose} locked={busy}
+    <Sheet open onClose={close} locked={busy || uploading}
       title={node ? node.label : edit.parent ? `Sous-catégorie de ${edit.parent.label}` : 'Nouvelle catégorie'}
       sub={node ? (parentName ? `Dans ${parentName}` : 'Catégorie principale du menu') : 'Elle apparaît dans le menu du site dès l’enregistrement.'}
       footer={(
         <>
           {node && <ConfirmBtn onConfirm={remove} busy={busy} confirmLabel={kids ? `Supprimer avec ses ${kids} sous-catégories` : 'Oui, supprimer'}>Supprimer</ConfirmBtn>}
           <span className="asheet__spacer" />
-          <Btn variant="line" onClick={onClose} disabled={busy}>Annuler</Btn>
-          <Btn icon="check" onClick={save} busy={busy}>Enregistrer</Btn>
+          <Btn variant="line" onClick={close} disabled={busy}>Annuler</Btn>
+          <Btn icon="check" onClick={save} busy={busy} disabled={uploading}>Enregistrer</Btn>
         </>
       )}>
       <div className="aform">
@@ -157,6 +188,19 @@ function CategorySheet({ edit, tree, count, busy, commit, onClose }) {
           <Field label="الاسم بالعربية · Nom en arabe" optional hint="Affiché quand le site est en arabe. Sans nom arabe, le nom français s’affiche.">
             {(id) => <input id={id} className="ainput ainput--ar" dir="rtl" lang="ar" value={ar} onChange={(e) => setAr(e.target.value)} placeholder="مثال: سيروم" />}
           </Field>
+          {top && (
+            <div className="afield">
+              <span className="afield__label">Photo de la carte sur l’accueil <span className="afield__opt">· facultatif</span></span>
+              <button type="button" className={`acat-pick${photo ? '' : ' is-empty'}`} onClick={() => input.current?.click()} disabled={uploading}>
+                {uploading ? <span className="aphoto__spin" aria-label="Envoi de la photo" /> : photo ? <Photo src={photo} alt="" fit="cover" /> : (
+                  <span className="alogo-pick__empty"><Icon name="imagePlus" size={28} stroke={1.4} /><span>Ajouter une photo</span><small>Depuis le PC ou le téléphone. Sans photo, la carte montre des produits de la catégorie.</small></span>
+                )}
+                {photo && !uploading && <span className="alogo-pick__change"><Icon name="image" size={16} /> Changer la photo</span>}
+              </button>
+              <input ref={input} type="file" accept="image/*" hidden onChange={(e) => { pick(e.target.files[0]); e.target.value = ''; }} />
+              {photo && <Btn variant="ghost-danger" size="sm" icon="trash" onClick={() => setPhoto('')}>Retirer la photo</Btn>}
+            </div>
+          )}
           {node && used > 0 && <p className="afield__hint">{used} produit{used > 1 ? 's sont' : ' est'} rangé{used > 1 ? 's' : ''} ici. Si vous supprimez la catégorie, ils restent en ligne dans leurs autres catégories.</p>}
         </section>
       </div>

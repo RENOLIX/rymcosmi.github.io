@@ -19,7 +19,7 @@ const FORMATS = [
 const num = (v) => String(v ?? '').replace(/[^\d]/g, '');
 const blank = () => ({
   name: '', brand: '', categories: [], price: '', oldPrice: '', format: { type: 'ml', value: '', text: '', items: [] },
-  variants: [], track: false, stock: '', images: [], descFr: '', descAr: '', active: true, isNew: true,
+  variants: [], track: false, stock: '', images: [], descFr: '', descAr: '', active: true, isNew: true, best: false,
 });
 
 function fromDoc(d) {
@@ -31,7 +31,7 @@ function fromDoc(d) {
     variants: (d.variants || []).map((v) => ({ label: v.label || '', price: String(v.price ?? ''), stock: v.stock === null || v.stock === undefined ? '' : String(v.stock) })),
     track: d.stock !== null && d.stock !== undefined, stock: d.stock === null || d.stock === undefined ? '' : String(d.stock),
     images: [...(d.images || [])], descFr: d.descFr || '', descAr: d.descAr || '',
-    active: d.active !== false, isNew: Boolean(d.isNew),
+    active: d.active !== false, isNew: Boolean(d.isNew), best: Boolean(d.best),
   };
 }
 
@@ -184,7 +184,7 @@ function EditorForm({ id, doc, catalog, onClose }) {
       name: f.name.trim(), brand: f.brand.trim(), brandSlug: brandSlug(f.brand), categories: f.categories,
       price, oldPrice: f.oldPrice && !hasVariants ? Math.round(Number(f.oldPrice)) : null, format, volume: volumeOf({ format }),
       variants, stock: hasVariants || !f.track ? null : Math.max(0, Math.round(Number(f.stock) || 0)),
-      images: f.images, descFr: f.descFr.trim(), descAr: f.descAr.trim(), active: f.active, isNew: f.isNew,
+      images: f.images, descFr: f.descFr.trim(), descAr: f.descAr.trim(), active: f.active, isNew: f.isNew, best: f.best,
       file: doc?.file || null, rank: doc ? doc.rank ?? 0 : -Math.round(Date.now() / 1000),
     };
     try {
@@ -327,6 +327,7 @@ function EditorForm({ id, doc, catalog, onClose }) {
             <div className="aswitches span2">
               <label className="aswitch"><input type="checkbox" checked={f.active} onChange={(e) => set({ active: e.target.checked })} /><span className="aswitch__ui" /> Visible sur le site</label>
               <label className="aswitch"><input type="checkbox" checked={f.isNew} onChange={(e) => set({ isNew: e.target.checked })} /><span className="aswitch__ui" /> Nouveauté</label>
+              <label className="aswitch"><input type="checkbox" checked={f.best} onChange={(e) => set({ best: e.target.checked })} /><span className="aswitch__ui" /> Best-seller (section « Best-sellers » de l’accueil)</label>
             </div>
           </div>
         </section>

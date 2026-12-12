@@ -9,7 +9,7 @@ import LOGOS from './brandLogos.json';
 import { Img } from './media.jsx';
 import { getOrder, go, Link, newOrderNumber, saveOrder, useRoute, useStore } from './store.jsx';
 import {
-  Accordion, BrandMarquee, CartLine, EmptyCart, GlassButton, ProductCard, Promises, QtyStepper
+  Accordion, BrandMarquee, CategoryCards, CartLine, EmptyCart, GlassButton, ProductCard, Promises, QtyStepper
 } from './ui.jsx';
 
 function useTitle(title, description) {
@@ -116,17 +116,20 @@ export function Home() {
 
       <section className="section" aria-labelledby="t-besoin">
         <div className="section__head"><h2 id="t-besoin" className="h2">{t('Nos catégories')}</h2></div>
-        <ul className="needs needs--cats">
-          {CATEGORIES.map((c) => (
-            <li key={c.slug}>
-              <Link to={`/boutique?cat=${c.slug}`}>
-                <span>{t(c.label)}</span>
-                <Icon name="arrow" size={18} />
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <CategoryCards />
       </section>
+
+      {PRODUCTS.some((x) => x.best) && (
+        <section className="section" aria-labelledby="t-best">
+          <div className="section__head">
+            <h2 id="t-best" className="h2">{t('Best-sellers')}</h2>
+            <Link to="/boutique" className="more-link">{t('Toute la boutique')} <Icon name="arrow" size={18} /></Link>
+          </div>
+          <div className="grid">
+            {PRODUCTS.filter((x) => x.best).slice(0, 8).map((p, k) => <ProductCard key={p.slug} p={p} index={k} />)}
+          </div>
+        </section>
+      )}
 
       <section className="section" aria-labelledby="t-new">
         <div className="section__head">
@@ -272,6 +275,8 @@ export function ProductPage({ slug }) {
   const [view, setView] = useState(0);
   const [opt, setOpt] = useState(0);
   const [stuck, setStuck] = useState(false);
+  // le bouton WhatsApp flottant monte au-dessus de la barre d’achat
+  useEffect(() => { document.body.classList.toggle('buy-stuck', stuck); return () => document.body.classList.remove('buy-stuck'); }, [stuck]);
   const desc = useDescription(p);
   const title = p ? `${p.brand} ${p.name}`.trim() : 'Produit introuvable';
   useTitle(title, p ? `${title}${p.volume ? ' ' + p.volume : ''} : ${fmt(p.price)}` : undefined);

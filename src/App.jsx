@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { startCloud, useCatalog } from './data.js';
 import { go, useRoute, useStore } from './store.jsx';
-import { AnnounceBar, CartDrawer, Footer, Header, MenuDrawer, SearchPanel, Toast } from './ui.jsx';
+import { AnnounceBar, CartDrawer, Footer, Header, MenuDrawer, SearchPanel, Toast, WhatsAppFloat } from './ui.jsx';
 import { Brands, CartPage, Checkout, Contact, Delivery, Home, NotFound, ProductPage, Shop, Terms, Thanks } from './pages.jsx';
 import { t, useLang } from './i18n.js';
 
@@ -83,6 +83,7 @@ export default function App() {
       <MenuDrawer open={menu} onClose={() => setMenu(false)} />
       <SearchPanel open={search} onClose={() => setSearch(false)} />
       <CartDrawer />
+      <WhatsAppFloat />
       <Toast />
       <TabBar onSearch={openSearch} onCloseSearch={closeSearch} search={search} />
     </>

@@ -152,7 +152,7 @@ function toProduct(id, x) {
     vstock: variants ? variants.map((o) => (o[2] === null || o[2] === undefined ? null : Number(o[2]))) : null,
     stock: x.st === null || x.st === undefined ? null : Number(x.st),
     images, image: images[0] || '', file: x.f || null, imported: !mine, cloud: true,
-    concerns: mine?.concerns || [], isNew: Boolean(x.nw), rank: Number(x.r) || 0, pack: Array.isArray(x.pk) ? x.pk : null
+    concerns: mine?.concerns || [], isNew: Boolean(x.nw), best: Boolean(x.bs), rank: Number(x.r) || 0, pack: Array.isArray(x.pk) ? x.pk : null
   };
 }
 
