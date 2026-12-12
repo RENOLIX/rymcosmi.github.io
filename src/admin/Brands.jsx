@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { brandSlug, deletePhotos, saveBrands, uploadPhoto } from './data.js';
-import { Btn, ConfirmBtn, Empty, Field, PageHead, SearchBox, Select, Sheet, useToast } from './kit.jsx';
+import { Btn, ConfirmBtn, Empty, Field, PageHead, SearchBox, Sheet, useToast } from './kit.jsx';
 import { Icon } from './icons.jsx';
 import { Photo } from './media.jsx';
 import { useSession } from './session.jsx';
@@ -9,33 +9,29 @@ import { useAdminCatalog } from './store.js';
 const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export default function Brands() {
-  const { brands, brandList, loading } = useAdminCatalog();
+  const { brands, brandList, loading, imported } = useAdminCatalog();
   const [q, setQ] = useState('');
-  const [only, setOnly] = useState('');
   const [edit, setEdit] = useState(null); // null | 'new' | brand
-  const list = brands.filter((b) => {
-    if (only === 'marquee' && !b.marquee) return false;
-    if (only === 'nologo' && b.logo) return false;
-    return !q || norm(b.name).includes(norm(q));
-  });
+  // Seules les marques de la bande défilante (avec logo) qui ont des produits
+  const shown = brands.filter((b) => b.marquee && b.logo && b.count > 0);
+  const list = shown.filter((b) => !q || norm(b.name).includes(norm(q)));
 
   return (
     <div className="apage">
-      <PageHead title="Marques" sub={loading ? 'Chargement…' : `${brands.length} marques · ${brands.filter((b) => b.marquee && b.logo).length} dans la bande défilante de l’accueil`}>
+      <PageHead title="Marques" sub={loading ? 'Chargement…' : `${shown.length} marques dans la bande défilante de l’accueil, avec leurs produits`}>
         <Btn icon="plus" onClick={() => setEdit('new')}>Nouvelle marque</Btn>
       </PageHead>
       <div className="afilters">
         <SearchBox value={q} onChange={setQ} placeholder="Rechercher une marque…" />
-        <Select value={only} onChange={setOnly} label="Afficher">
-          <option value="">Toutes les marques</option>
-          <option value="marquee">Dans la bande défilante</option>
-          <option value="nologo">Sans logo</option>
-        </Select>
       </div>
       {loading ? (
         <div className="abrands" aria-busy="true">{Array.from({ length: 8 }, (_, i) => <div key={i} className="abrand abrand--skel"><span className="askel askel--photo" /></div>)}</div>
       ) : list.length === 0 ? (
+        !imported && !q ? (
+        <Empty icon="tag" title="Catalogue pas encore importé">Importez le catalogue depuis le tableau de bord : les marques de la bande défilante qui ont des produits s’afficheront ici.</Empty>
+      ) : (
         <Empty icon="tag" title={q ? 'Aucune marque trouvée' : 'Aucune marque'} action={<Btn icon="plus" onClick={() => setEdit('new')}>Ajouter une marque</Btn>}>Ajoutez une marque avec son logo : elle s’affiche sur le site et dans la liste des produits.</Empty>
+        )
       ) : (
         <ul className="abrands">
           {list.map((b) => (
@@ -46,7 +42,6 @@ export default function Brands() {
                   <b>{b.name}</b>
                   <small className="num">{b.count} produit{b.count > 1 ? 's' : ''}</small>
                 </span>
-                {b.marquee && b.logo && <span className="apill apill--rose">Accueil</span>}
               </button>
             </li>
           ))}
@@ -96,7 +91,7 @@ function BrandSheet({ brand, list, onClose }) {
       const unused = fresh.current.filter((x) => x !== logo);
       if (brand?.logo && brand.logo !== logo) unused.push(brand.logo);
       deletePhotos(unused);
-      toast(brand ? 'Marque mise à jour.' : 'Marque ajoutée : elle est sur le site.');
+      toast(!brand?.count ? 'Marque ajoutée : elle apparaîtra ici dès qu’un produit lui sera associé.' : !(marquee && logo) ? 'Marque retirée de la bande défilante.' : 'Marque mise à jour.');
       onClose();
     } catch {
       toast('Enregistrement impossible. Réessayez.', 'error');
