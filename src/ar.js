@@ -64,6 +64,9 @@ export default {
   'Cosmétiques originaux en Algérie': 'مستحضرات تجميل أصلية في الجزائر',
 
   /* ---------- Bandeau, garanties ---------- */
+  'Livraison offerte : Alger dès 15 000 DA · ailleurs dès 20 000 DA': 'توصيل مجاني: العاصمة ابتداءً من 15 000 دج · باقي الولايات ابتداءً من 20 000 دج',
+  'Offerte': 'مجاني',
+  'Offerte à Alger': 'مجاني في العاصمة',
   'Livraison dans les 69 wilayas': 'التوصيل إلى 69 ولاية',
   'Paiement à la livraison': 'الدفع عند الاستلام',
   'Produits 100 % originaux, importés de Corée': 'منتجات أصلية 100٪، مستوردة من كوريا',

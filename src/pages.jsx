@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+const FREE_ALGER = 15000, FREE_OTHER = 20000;
+const freeFrom = (code) => (Number(code) === 16 ? FREE_ALGER : FREE_OTHER);
 import Icon from './Icon.jsx';
 import Combobox from './Combobox.jsx';
 import {
@@ -17,6 +19,12 @@ function useTitle(title, description) {
   useEffect(() => {
     document.title = title ? `${t(title)} | ${SHOP.fullName}` : `${SHOP.fullName} | ${t('Cosmétiques originaux en Algérie')}`;
     if (description) document.querySelector('meta[name="description"]')?.setAttribute('content', t(description));
+    // adresse canonique : la page, avec seulement la catégorie ou la marque choisie
+    const q = new URLSearchParams(location.search);
+    const keep = ['cat', 'marque'].filter((k) => q.get(k)).map((k) => `${k}=${encodeURIComponent(q.get(k))}`).join('&');
+    let link = document.querySelector('link[rel="canonical"]');
+    if (!link) { link = document.createElement('link'); link.rel = 'canonical'; document.head.appendChild(link); }
+    link.href = `https://rzmshopping.com${location.pathname}${keep ? `?${keep}` : ''}`;
   }, [title, description, lang]);
 }
 
@@ -180,7 +188,7 @@ export function Shop() {
   const withQ = (c, m) => { const q = new URLSearchParams(); if (c) q.set('cat', c); if (m) q.set('marque', m); const x = q.toString(); return '/boutique' + (x ? '?' + x : ''); };
   const brandsHere = useMemo(() => { const m = new Map(); PRODUCTS.forEach((p) => { if (cat && !inCategory(p, cat.slug)) return; const k = brandSlug(p.brand); if (k) m.set(k, p.brand); }); return [...m].sort((a, b) => a[1].localeCompare(b[1], 'fr', { sensitivity: 'base' })); }, [cat]);
   const subs = cat ? (cat.children || (cat.parents.length ? cat.parents[cat.parents.length - 1].children : null)) : CATEGORIES;
-  useTitle(label || 'Boutique', 'Tous les produits Rzm Beauty : soins coréens, dermocosmétique, maquillage.');
+  useTitle(label || 'Boutique', label ? `${label} : produits 100 % originaux chez Rzm Beauty, au meilleur prix. Paiement à la livraison dans les 69 wilayas d’Algérie.` : 'Tous les produits Rzm Beauty : soins coréens, dermocosmétique, maquillage.');
   const list = useMemo(() => {
     const l = PRODUCTS.filter((p) => (cat ? inCategory(p, cat.slug) : true) && (brand ? brandSlug(p.brand) === brand.slug : true) && (soin === 'tous' || (p.concerns || []).includes(soin)));
     if (sort === 'asc') return [...l].sort((a, b) => a.price - b.price);
@@ -279,7 +287,7 @@ export function ProductPage({ slug }) {
   useEffect(() => { document.body.classList.toggle('buy-stuck', stuck); return () => document.body.classList.remove('buy-stuck'); }, [stuck]);
   const desc = useDescription(p);
   const title = p ? `${p.brand} ${p.name}`.trim() : 'Produit introuvable';
-  useTitle(title, p ? `${title}${p.volume ? ' ' + p.volume : ''} : ${fmt(p.price)}` : undefined);
+  useTitle(title, p ? `${title}${p.volume ? ` (${p.volume})` : ''} à ${fmt(p.price)} : produit original. Paiement à la livraison dans les 69 wilayas d’Algérie.` : undefined);
   useEffect(() => { setQty(1); setView(0); setOpt(0); }, [slug]);
   useEffect(() => {
     const el = document.getElementById('buy-box');
@@ -423,7 +431,7 @@ export function CartPage() {
           <aside className="summary">
             <h2>{t('Récapitulatif')}</h2>
             <div className="summary__row"><span>{t(count > 1 ? '{n} articles' : '{n} article', { n: ltr(count) })}</span><span>{fmt(subtotal)}</span></div>
-            <div className="summary__row"><span>{t('Livraison')}</span><span>{t('Selon la wilaya')}</span></div>
+            <div className="summary__row"><span>{t('Livraison')}</span><span>{subtotal >= FREE_ALGER ? t(subtotal >= FREE_OTHER ? 'Offerte' : 'Offerte à Alger') : t('Selon la wilaya')}</span></div>
             <div className="summary__row summary__total"><span>{t('Sous-total')}</span><strong>{fmt(subtotal)}</strong></div>
             <GlassButton to="/commande" variant="rose" size="lg" block>{t('Passer la commande')} <Icon name="arrow" size={19} /></GlassButton>
             <Link to="/boutique" className="cart__view">{t('Continuer mes achats')}</Link>
@@ -452,7 +460,8 @@ export function Checkout() {
   const w = f.wilaya ? wilayaByCode(f.wilaya) : null;
   const has = (k) => w && w[k] !== null && w[k] !== undefined;
   const mode = w && !has(f.mode) ? (has('domicile') ? 'domicile' : 'bureau') : f.mode;
-  const fee = w ? Number(w[mode]) || 0 : 0;
+  // livraison offerte : Alger dès 15 000 DA, ailleurs dès 20 000 DA
+  const fee = w ? (subtotal >= freeFrom(w.code) ? 0 : Number(w[mode]) || 0) : 0;
   const total = subtotal + fee;
   const communeList = (communes && f.wilaya && communes[f.wilaya]?.communes) || [];
 
@@ -640,7 +649,7 @@ export function Thanks() {
   const msg = [
     `Bonjour Rzm Beauty, voici ma commande ${order.number} :`,
     ...order.items.map((i) => `- ${i.qty} × ${i.brand} ${i.name} (${fmt(i.price * i.qty)})`),
-    `Livraison ${DELIVERY_MODES[order.delivery.mode].label.toLowerCase()} : ${fmt(order.shippingFee)}`,
+    `Livraison ${DELIVERY_MODES[order.delivery.mode].label.toLowerCase()} : ${order.shippingFee ? fmt(order.shippingFee) : 'offerte'}`,
     `Total : ${fmt(order.total)}`,
     `${order.customer.name}, ${order.customer.phone}`,
     `${order.delivery.wilayaCode} ${order.delivery.wilaya}, ${order.delivery.commune}${order.delivery.address ? `, ${order.delivery.address}` : ''}`
@@ -663,7 +672,7 @@ export function Thanks() {
             );
           })}
         </ul>
-        <div className="summary__row"><span>{t('Livraison')} · {wName(wilayaByCode(order.delivery.wilayaCode)) || order.delivery.wilaya}, {order.delivery.commune}</span><span>{fmt(order.shippingFee)}</span></div>
+        <div className="summary__row"><span>{t('Livraison')} · {wName(wilayaByCode(order.delivery.wilayaCode)) || order.delivery.wilaya}, {order.delivery.commune}</span><span>{order.shippingFee ? fmt(order.shippingFee) : t('Offerte')}</span></div>
         <div className="summary__row summary__total"><span>{t('À payer à la livraison')}</span><strong>{fmt(order.total)}</strong></div>
       </div>
       <div className="thanks__ctas">
@@ -753,6 +762,7 @@ export function Delivery() {
       <header className="page__head">
         <h1 className="h1">{t('Livraison et tarifs')}</h1>
         <p>{t('Nous livrons les 69 wilayas. Vous payez en espèces à la réception, au livreur ou au bureau de livraison.')}</p>
+        <p><strong>{t('Livraison offerte : Alger dès 15 000 DA · ailleurs dès 20 000 DA')}</strong></p>
       </header>
       <Promises />
       <div className="rates">

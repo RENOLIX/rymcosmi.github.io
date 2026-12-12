@@ -1241,3 +1241,6 @@ body.search-open .wa-float { opacity: 0; pointer-events: none; }
 .catcard__p--0 { width: 74%; left: 13%; bottom: 4%; }
 .catcard__p--1 { width: 58%; left: -9%; bottom: 15%; }
 .catcard__p--2 { width: 58%; right: -9%; bottom: 15%; }
+/* bande noire : la ligne « livraison offerte » tient sur un téléphone */
+@media (max-width: 420px) { .announce__one span { font-size: 12px; letter-spacing: -.01em; gap: 6px; } }
+@media (max-width: 370px) { .announce__one span { font-size: 11px; letter-spacing: -.015em; } }

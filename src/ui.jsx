@@ -54,7 +54,7 @@ export function Logo({ gold = false, className = '' }) {
 
 /* ================= Bande d'annonce ================= */
 const NOTES = [
-  ['truck', 'Livraison dans les 69 wilayas'],
+  ['truck', 'Livraison offerte : Alger dès 15 000 DA · ailleurs dès 20 000 DA'],
   ['cash', 'Paiement à la livraison'],
   ['shield', 'Produits 100 % originaux, importés de Corée']
 ];
