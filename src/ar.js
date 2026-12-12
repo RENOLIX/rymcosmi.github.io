@@ -488,5 +488,13 @@ export default {
   'Vanillé': 'فانيلا',
   'Coffrets': 'أطقم',
   'Coffrets femme': 'أطقم نسائية',
-  'Coffrets homme': 'أطقم رجالية'
+  'Coffrets homme': 'أطقم رجالية',
+  "Épuisé": "نفدت الكمية",
+  "Ce produit est épuisé pour le moment.": "هذا المنتج غير متوفر حالياً.",
+  "Me prévenir sur WhatsApp": "أعلميني عبر واتساب عند توفره",
+  "Bonjour, je voudrais être prévenue du retour de : {p}": "مرحباً، أود أن تعلموني عند توفر: {p}",
+  "Épuisé entre-temps : {p}. Retirez-le du panier pour continuer.": "نفد في الأثناء: {p}. احذفيه من السلة للمتابعة.",
+  "La commande n’est pas partie (connexion). Réessayez, ou commandez sur WhatsApp.": "لم يتم إرسال الطلب (مشكلة اتصال). أعيدي المحاولة أو اطلبي عبر واتساب.",
+  "Offerte": "مجاني",
+  "Contenu du pack": "محتوى العلبة",
 };

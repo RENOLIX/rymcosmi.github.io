@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
-import { brandSlug, CATEGORIES, CONCERNS, fmt, img, logoBrand, PRODUCTS, SHOP, waLink } from './data.js';
+import { allOut, brandSlug, catalogVersion, CATEGORIES, CONCERNS, findBrand, fmt, img, logoBrand, PRODUCTS, SHOP, waLink } from './data.js';
+import { Img } from './media.jsx';
 import { ltr, setLang, t, useLang } from './i18n.js';
 import { go, Link, useRoute, useStore } from './store.jsx';
 
@@ -247,7 +248,7 @@ export function CartLine({ line, compact = false }) {
   return (
     <li className={'line' + (compact ? ' line--compact' : '')}>
       <Link to={`/produit/${p.page || p.slug}`} className="line__img" onClick={() => setDrawer(false)}>
-        <img src={img(p.image)} alt={`${p.brand} ${p.name}`} width="96" height="96" loading="lazy" />
+        <Img src={p.image} alt={`${p.brand} ${p.name}`} width="96" height="96" loading="lazy" />
       </Link>
       <div className="line__body">
         <Link to={`/produit/${p.page || p.slug}`} className="line__name" onClick={() => setDrawer(false)}>
@@ -294,7 +295,7 @@ export function CartDrawer() {
               <p>{t('Vous aimerez aussi')}</p>
               {missing.map((p) => (
                 <div key={p.slug} className="upsell">
-                  <span className={`upsell__img tint-${p.tint}`}><img src={img(p.image)} alt="" width="52" height="52" /></span>
+                  <span className={`upsell__img tint-${p.tint}`}><Img src={p.image} alt="" width="52" height="52" /></span>
                   <span className="upsell__txt"><strong>{p.brand}</strong>{t(p.short)}</span>
                   <button className="upsell__add" onClick={() => add(p.slug, 1, { open: false })} aria-label={`${t('Ajouter')} ${p.brand} ${p.name}`}>
                     <Icon name="plus" size={16} />{fmt(p.price)}
@@ -317,7 +318,15 @@ export function CartDrawer() {
 
 /* ================= Recherche ================= */
 const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const SEARCH = PRODUCTS.map((p) => [p, norm([p.brand, p.name, p.short, p.type, p.volume, ...(p.concerns || []).map((c) => CONCERNS[c]?.label), ...(p.ingredients || []).map((i) => i[0])].filter(Boolean).join(' '))]);
+let SEARCH = null;
+let searchV = -1;
+const searchIndex = () => {
+  if (!SEARCH || searchV !== catalogVersion()) {
+    searchV = catalogVersion();
+    SEARCH = PRODUCTS.map((p) => [p, norm([p.brand, p.name, p.short, p.type, p.volume, ...(p.concerns || []).map((c) => CONCERNS[c]?.label), ...(p.ingredients || []).map((i) => i[0])].filter(Boolean).join(' '))]);
+  }
+  return SEARCH;
+};
 export function SearchPanel({ open, onClose }) {
   const [q, setQ] = useState('');
   const input = useRef(null);
@@ -328,8 +337,8 @@ export function SearchPanel({ open, onClose }) {
   const results = useMemo(() => {
     if (!terms) return PRODUCTS.slice(0, 8);
     const words = terms.split(/\s+/);
-    return SEARCH.filter(([, t]) => words.every((w) => t.includes(w))).slice(0, 40).map(([p]) => p);
-  }, [terms]);
+    return searchIndex().filter(([, t]) => words.every((w) => t.includes(w))).slice(0, 40).map(([p]) => p);
+  }, [terms, catalogVersion()]);
   return (
     <div className={'search' + (open ? ' is-open' : '')} aria-hidden={!open} inert={!open}>
       <div className="search__scrim" onClick={onClose} />
@@ -343,7 +352,7 @@ export function SearchPanel({ open, onClose }) {
           {results.length === 0 && <p className="search__none">{t('Aucun soin ne correspond à « {q} ». Essayez « sérum », « crème » ou « rides ».', { q })}</p>}
           {results.map((p) => (
             <a key={p.slug} href="#" className="search__item" onClick={(e) => { e.preventDefault(); onClose(); go(`/produit/${p.slug}`); }}>
-              <span className="search__img"><img src={img(p.image)} alt="" width="60" height="60" loading="lazy" /></span>
+              <span className="search__img"><Img src={p.image} alt="" width="60" height="60" loading="lazy" /></span>
               <span><strong>{p.brand}</strong> <bdi className="ptitle">{p.name}</bdi><small>{[t(p.short), p.volume && ltr(p.volume)].filter(Boolean).join(' · ')}</small></span>
               <em>{fmt(p.price)}</em>
             </a>
@@ -359,8 +368,9 @@ export function BrandMarquee({ brands, reverse = false, label = 'Marques' }) {
   const row = (hidden) => (
     <ul className="marquee__row" aria-hidden={hidden || undefined}>
       {brands.map((b) => {
-        const slug = logoBrand(b.name);
-        const logo = <img src={img('brands/' + b.file)} alt={hidden ? '' : b.name} width="240" height="240" loading="lazy" decoding="async" />;
+        const slug = b.slug && findBrand(b.slug) ? b.slug : logoBrand(b.name);
+        const file = b.file.includes('/') || b.file.startsWith('m:') ? b.file : 'brands/' + b.file;
+        const logo = <Img src={file} alt={hidden ? '' : b.name} width="240" height="240" loading="lazy" decoding="async" />;
         return (
           <li key={b.file} className={slug ? 'is-shop' : ''}>
             {slug ? <Link to={`/boutique?marque=${slug}`} tabIndex={hidden ? -1 : undefined} title={b.name}>{logo}</Link> : <span title={b.name}>{logo}</span>}
@@ -379,16 +389,20 @@ export function BrandMarquee({ brands, reverse = false, label = 'Marques' }) {
 /* ================= Carte produit (même construction que Cosmoplus) ================= */
 export function ProductCard({ p, eager = false }) {
   const { add, notify } = useStore();
+  const out = allOut(p);
   return (
     <Reveal className="card">
       <Link to={`/produit/${p.slug}`} className="card__media" aria-label={`${p.brand} ${p.name}`}>
-        <img src={img(p.image)} alt={`${p.brand} ${p.name}`.trim()} width="1000" height="1000" loading={eager ? "eager" : "lazy"} decoding="async" />
+        <Img src={p.image} alt={`${p.brand} ${p.name}`.trim()} width="1000" height="1000" loading={eager ? "eager" : "lazy"} decoding="async" />
+        {out ? <span className="card__out">{t('Épuisé')}</span> : null}
       </Link>
       <div className="card__info">
-        <strong className="price">{p.variants ? t('Dès') + ' ' : ''}{fmt(p.price)}</strong>
+        <strong className="price">{p.variants ? t('Dès') + ' ' : ''}{fmt(p.price)}{p.oldPrice > p.price ? <s className="price__old">{fmt(p.oldPrice)}</s> : null}</strong>
         <p className="card__brand">{p.brand && brandSlug(p.brand) ? <Link to={`/boutique?marque=${brandSlug(p.brand)}`}>{p.brand}</Link> : p.brand}</p>
         <h3 className="card__name"><Link to={`/produit/${p.slug}`}>{p.name}</Link></h3>
-        {p.variants ? (
+        {out ? (
+          <span className="add-btn add-btn--off" aria-disabled="true">{t('Épuisé')}</span>
+        ) : p.variants ? (
           <Link to={`/produit/${p.slug}`} className="add-btn">{t('Choisir')}</Link>
         ) : (
           <button className="add-btn" onClick={() => { add(p.slug); notify(t('{b} ajouté au panier', { b: p.brand || p.name })); }} aria-label={t('Ajouter {b} au panier', { b: `${p.brand} ${p.name}` })}>

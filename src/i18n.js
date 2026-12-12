@@ -35,10 +35,14 @@ export function setLang(l) {
 export const useLang = () => useSyncExternalStore((cb) => { subs.add(cb); return () => subs.delete(cb); }, () => lang);
 
 const missing = new Set();
+const EXTRA = {};
+/* Traductions ajoutées depuis le panel (ex. nom arabe d'une nouvelle catégorie) */
+export const addArabic = (fr, ar) => { if (fr && ar) EXTRA[fr] = ar; };
 export function t(s, vars) {
   let out = s;
   if (lang === 'ar' && s) {
     if (AR[s] !== undefined) out = AR[s];
+    else if (EXTRA[s] !== undefined) out = EXTRA[s];
     else if (import.meta.env.DEV && !missing.has(s)) { missing.add(s); console.warn('[ar] traduction manquante :', s); }
   }
   if (vars) out = out.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));

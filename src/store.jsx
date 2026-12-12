@@ -1,6 +1,6 @@
 /* Routeur léger (liens propres sous le sous-dossier GitHub Pages) et panier persistant. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { BASE, findProduct } from './data.js';
+import { BASE, findProduct, useCatalog } from './data.js';
 
 /* ================= Routeur ================= */
 const root = BASE.replace(/\/$/, '');
@@ -63,7 +63,8 @@ const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; 
 const StoreCtx = createContext(null);
 
 export function StoreProvider({ children }) {
-  const [items, setItems] = useState(() => read(CART_KEY, []).filter((i) => findProduct(i.slug)));
+  const [items, setItems] = useState(() => read(CART_KEY, []).filter((i) => i && i.slug));
+  const cv = useCatalog();
   const [drawer, setDrawer] = useState(false);
   const [toast, setToast] = useState(null);
 
@@ -89,7 +90,7 @@ export function StoreProvider({ children }) {
   const remove = useCallback((slug) => setItems((list) => list.filter((i) => i.slug !== slug)), []);
   const clear = useCallback(() => setItems([]), []);
 
-  const lines = useMemo(() => items.map((i) => ({ ...i, product: findProduct(i.slug) })).filter((l) => l.product), [items]);
+  const lines = useMemo(() => items.map((i) => ({ ...i, product: findProduct(i.slug) })).filter((l) => l.product), [items, cv]);
   const count = lines.reduce((s, l) => s + l.qty, 0);
   const subtotal = lines.reduce((s, l) => s + l.qty * l.product.price, 0);
 

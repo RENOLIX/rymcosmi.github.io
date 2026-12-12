@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { startCloud, useCatalog } from './data.js';
 import { go, useRoute, useStore } from './store.jsx';
 import { AnnounceBar, CartDrawer, Footer, Header, MenuDrawer, SearchPanel, Toast } from './ui.jsx';
 import { Brands, CartPage, Checkout, Contact, Delivery, Home, NotFound, ProductPage, Shop, Terms, Thanks } from './pages.jsx';
@@ -62,6 +63,8 @@ export default function App() {
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const { path } = useRoute();
+  useCatalog(); // catalogue en ligne (panel) : tout se redessine quand il arrive
+  useEffect(() => { startCloud(); }, []);
   useLang(); // toute l'interface se met à jour quand la langue change
   useEffect(() => { setMenu(false); setSearch(false); }, [path]);
   const openSearch = useRef(() => setSearch(true)).current;

@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import Combobox from './Combobox.jsx';
 import {
-  BASE, BRAND_LIST, brandSlug, BRANDS_KBEAUTY, CATEGORIES, CONCERNS, findBrand, findCategory, inCategory, DELIVERY_MODES, FAQ, findProduct, fmt, img, pad, PRODUCTS, SHOP, waLink, wName, WILAYAS, wilayaByCode
+  BASE, BRAND_LIST, BRAND_LOGOS, cloudReady, brandSlug, BRANDS_KBEAUTY, isOut, CATEGORIES, CONCERNS, findBrand, findCategory, inCategory, DELIVERY_MODES, FAQ, findProduct, fmt, img, pad, PRODUCTS, SHOP, waLink, wName, WILAYAS, wilayaByCode
 } from './data.js';
 import { isAr, ltr, pickParagraphs, t, useLang } from './i18n.js';
 import LOGOS from './brandLogos.json';
+import { Img } from './media.jsx';
 import { getOrder, go, Link, newOrderNumber, saveOrder, useRoute, useStore } from './store.jsx';
 import {
   Accordion, BrandMarquee, CartLine, EmptyCart, GlassButton, ProductCard, Promises, QtyStepper
@@ -21,6 +22,16 @@ function useTitle(title, description) {
 
 /* En-tête d'une page marque : le logo en grand, centré (ou le nom si pas de logo net) */
 function BrandHero({ brand, cat }) {
+  const up = BRAND_LOGOS[brand.slug];
+  if (up?.hd?.startsWith('m:')) {
+    return (
+      <header className="brand-hero">
+        <h1 className="sr-only">{brand.name}{cat ? ` · ${t(cat.label)}` : ''}</h1>
+        <Img className="brand-hero__logo" src={up.hd} alt={brand.name} decoding="async" style={{ width: 'auto', maxWidth: 'min(86vw, 560px)' }} />
+        {cat ? <p className="brand-hero__cat">{t(cat.label)}</p> : null}
+      </header>
+    );
+  }
   const l = LOGOS[brand.slug];
   return (
     <header className="brand-hero">
@@ -123,7 +134,7 @@ export function Home() {
           <Link to="/boutique" className="more-link">{t('Toute la boutique')} <Icon name="arrow" size={18} /></Link>
         </div>
         <div className="grid">
-          {PRODUCTS.slice(3, 11).map((p, k) => <ProductCard key={p.slug} p={p} index={k} />)}
+          {[...PRODUCTS.filter((x) => x.rank < 0), ...PRODUCTS.slice(3).filter((x) => !(x.rank < 0))].slice(0, 8).map((p, k) => <ProductCard key={p.slug} p={p} index={k} />)}
         </div>
       </section>
 
@@ -233,14 +244,25 @@ export function Shop() {
 /* ================================================================ Fiche produit */
 function useDescription(p) {
   const [d, setD] = useState(null);
+  const lang = useLang();
   useEffect(() => {
     setD(null);
     if (!p?.imported) return undefined;
     let live = true;
-    fetch(`${BASE}catalog/${p.file}.json`).then((r) => (r.ok ? r.json() : { d: [] })).then((j) => live && setD(j.d || [])).catch(() => live && setD([]));
+    const legacy = () => (p.file
+      ? fetch(`${BASE}catalog/${p.file}.json`).then((r) => (r.ok ? r.json() : { d: [] })).then((j) => ({ legacy: j.d || [] }))
+      : Promise.resolve({ legacy: [] }));
+    import('./cloud.js').then((m) => m.getProductDoc(p.page || p.slug))
+      .then((doc) => (doc && (doc.descFr || doc.descAr) ? { fr: doc.descFr || '', ar: doc.descAr || '' } : legacy()))
+      .catch(legacy)
+      .then((x) => live && setD(x))
+      .catch(() => live && setD({ legacy: [] }));
     return () => { live = false; };
   }, [p?.slug]);
-  return d;
+  if (!d) return null;
+  if (d.legacy) return pickParagraphs(d.legacy) || [];
+  const text = lang === 'ar' ? d.ar || d.fr : d.fr || d.ar;
+  return text.split(/\n+/).map((x) => x.trim()).filter(Boolean);
 }
 
 export function ProductPage({ slug }) {
@@ -268,12 +290,14 @@ export function ProductPage({ slug }) {
     const pool = same.length >= 4 ? same : PRODUCTS.filter((x) => x.slug !== p.slug && (x.brand === p.brand || x.categories?.some((c) => p.categories?.includes(c))));
     return pool.slice(0, 8);
   }, [p?.slug]);
-  if (!p) return <NotFound />;
+  if (!p) return cloudReady() ? <NotFound /> : <div className="page"><p className="desc__wait">{t('Chargement…')}</p></div>;
   const views = p.images || [p.image, p.imageTall];
   const price = p.variants ? p.variants[opt][1] : p.price;
   const id = p.variants ? `${p.slug}~${opt}` : p.slug;
+  const out = isOut(findProduct(id));
   const main = findCategory((p.categories || [])[0] || '');
   const buy = (now = false) => {
+    if (out) return;
     add(id, qty, { open: !now });
     if (now) go('/commande');
     else notify(t(qty > 1 ? '{q} × {b} ajoutés au panier' : '{q} × {b} ajouté au panier', { q: qty, b: p.brand || p.name }));
@@ -291,14 +315,14 @@ export function ProductPage({ slug }) {
         <div className="gallery">
           <div className="gallery__stage">
             {views.map((v, k) => (
-              <img key={v} src={img(v)} alt={k === 0 ? title : ''} className={k === view ? 'is-on' : ''} width="1000" height="1000" fetchPriority={k === 0 ? 'high' : undefined} loading={k === 0 ? 'eager' : 'lazy'} />
+              <Img key={v} src={v} alt={k === 0 ? title : ''} className={k === view ? 'is-on' : ''} width="1000" height="1000" fetchPriority={k === 0 ? 'high' : undefined} loading={k === 0 ? 'eager' : 'lazy'} />
             ))}
           </div>
           {views.length > 1 && (
             <div className="gallery__thumbs" role="group" aria-label={t('Photos du produit')}>
               {views.map((v, k) => (
                 <button key={v} className={k === view ? 'is-on' : ''} onClick={() => setView(k)} aria-label={`${t('Photo')} ${k + 1}`} aria-pressed={k === view}>
-                  <img src={img(v)} alt="" width="80" height="80" loading="lazy" />
+                  <Img src={v} alt="" width="80" height="80" loading="lazy" />
                 </button>
               ))}
             </div>
@@ -309,9 +333,16 @@ export function ProductPage({ slug }) {
           {p.brand && <p className="buy__brand">{brandSlug(p.brand) ? <Link to={`/boutique?marque=${brandSlug(p.brand)}`}>{p.brand}</Link> : p.brand}</p>}
           <h1 className="buy__name">{p.name}</h1>
           {(p.short || p.volume) && <p className="buy__short">{[t(p.short), p.volume && ltr(p.volume)].filter(Boolean).join(' · ')}</p>}
+          {p.pack?.length > 0 && (
+            <div className="buy__pack">
+              <p>{t('Contenu du pack')}</p>
+              <ul>{p.pack.map((x, k) => <li key={k} dir="auto"><Icon name="check" size={16} />{x}</li>)}</ul>
+            </div>
+          )}
           <div className="buy__price">
             <strong>{fmt(price)}</strong>
-            <span className="stock"><Icon name="check" size={16} />{t('En stock')}</span>
+            {!p.variants && p.oldPrice > price ? <s className="price__old">{fmt(p.oldPrice)}</s> : null}
+            {out ? <span className="stock stock--out">{t('Épuisé')}</span> : <span className="stock"><Icon name="check" size={16} />{t('En stock')}</span>}
           </div>
           {p.hook && <p className="buy__hook">{t(p.hook)}</p>}
 
@@ -330,9 +361,9 @@ export function ProductPage({ slug }) {
 
           <div className="buy__actions">
             <QtyStepper value={qty} onChange={setQty} />
-            <GlassButton variant="rose" size="lg" block onClick={() => buy(false)}>{t('Ajouter au panier')} <Icon name="bag" size={18} /></GlassButton>
+            {out ? <p className="buy__out">{t('Ce produit est épuisé pour le moment.')}</p> : <GlassButton variant="rose" size="lg" block onClick={() => buy(false)}>{t('Ajouter au panier')} <Icon name="bag" size={18} /></GlassButton>}
           </div>
-          <GlassButton variant="light" size="lg" block onClick={() => buy(true)}>{t('Commander maintenant')} <Icon name="arrow" size={19} /></GlassButton>
+          {out ? <a className="buy__ask" href={waLink(t('Bonjour, je voudrais être prévenue du retour de : {p}', { p: title }))} target="_blank" rel="noreferrer">{t('Me prévenir sur WhatsApp')}</a> : <GlassButton variant="light" size="lg" block onClick={() => buy(true)}>{t('Commander maintenant')} <Icon name="arrow" size={19} /></GlassButton>}
 
           <Promises compact />
         </div>
@@ -342,7 +373,7 @@ export function ProductPage({ slug }) {
         {p.imported ? (
           <div className="desc">
             <h2 className="h2">{t('Description')}</h2>
-            {desc === null ? <p className="desc__wait">{t('Chargement…')}</p> : desc.length ? pickParagraphs(desc).map((d, k) => <p key={k} dir="auto">{d}</p>) : <p>{t('Produit original, vendu dans son emballage d’origine scellé.')}</p>}
+            {desc === null ? <p className="desc__wait">{t('Chargement…')}</p> : desc.length ? desc.map((d, k) => <p key={k} dir="auto">{d}</p>) : <p>{t('Produit original, vendu dans son emballage d’origine scellé.')}</p>}
           </div>
         ) : (
           <Accordion
@@ -365,7 +396,7 @@ export function ProductPage({ slug }) {
       )}
 
       <div className={'sticky-buy' + (stuck ? ' is-on' : '')} aria-hidden={!stuck}>
-        <span className="sticky-buy__img"><img src={img(p.image)} alt="" width="48" height="48" /></span>
+        <span className="sticky-buy__img"><Img src={p.image} alt="" width="48" height="48" /></span>
         <span className="sticky-buy__txt"><strong>{p.brand || p.name}</strong>{fmt(price)}</span>
         <button className="sticky-buy__btn" onClick={() => buy(false)} tabIndex={stuck ? 0 : -1}><Icon name="bag" size={18} />{t('Ajouter')}</button>
       </div>
@@ -410,11 +441,13 @@ export function Checkout() {
   const [f, setF] = useState({ name: '', phone: '', wilaya: '', commune: '', mode: 'domicile', address: '', note: '' });
   const [touched, setTouched] = useState({});
   const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState(false);
   useEffect(() => { import('./communes.json').then((m) => setCommunes(m.default)); }, []);
 
   const w = f.wilaya ? wilayaByCode(f.wilaya) : null;
-  const mode = w && f.mode === 'bureau' && !w.bureau ? 'domicile' : f.mode;
-  const fee = w ? w[mode] : 0;
+  const has = (k) => w && w[k] !== null && w[k] !== undefined;
+  const mode = w && !has(f.mode) ? (has('domicile') ? 'domicile' : 'bureau') : f.mode;
+  const fee = w ? Number(w[mode]) || 0 : 0;
   const total = subtotal + fee;
   const communeList = (communes && f.wilaya && communes[f.wilaya]?.communes) || [];
 
@@ -425,7 +458,8 @@ export function Checkout() {
     commune: !f.commune.trim() ? t('Choisissez votre commune.') : '',
     address: mode === 'domicile' && f.address.trim().length < 4 ? t('Indiquez votre adresse (quartier, rue, repère).') : ''
   };
-  const valid = Object.values(errors).every((e) => !e);
+  const outLines = lines.filter((l) => isOut(l.product));
+  const valid = Object.values(errors).every((e) => !e) && outLines.length === 0;
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e?.target ? e.target.value : e }));
   const err = (k) => (touched[k] || touched.all) && errors[k];
 
@@ -447,6 +481,7 @@ export function Checkout() {
       return;
     }
     setSending(true);
+    setSendError(false);
     const order = {
       number: newOrderNumber(),
       createdAt: new Date().toISOString(),
@@ -456,8 +491,21 @@ export function Checkout() {
       items: lines.map((l) => ({ slug: l.slug, brand: l.product.brand, name: l.product.name, price: l.product.price, qty: l.qty })),
       subtotal, shippingFee: fee, total, payment: 'livraison', status: 'nouvelle'
     };
-    saveOrder(order);
-    setTimeout(() => { clear(); go(`/merci?n=${order.number}`); }, 500);
+    const finish = (number) => { saveOrder({ ...order, number }); clear(); go(`/merci?n=${number}`); };
+    const cloudOrder = {
+      number: order.number, status: 'nouvelle', stockApplied: false, lang: isAr() ? 'ar' : 'fr',
+      customer: { fullName: order.customer.name, phone: order.customer.phone },
+      shipping: { wilayaCode: w.code, wilaya: w.name, commune: order.delivery.commune, mode, address: order.delivery.address, fee },
+      items: lines.map((l) => ({
+        productId: l.product.page || l.product.slug, option: l.product.option ?? null, optionIndex: l.slug.includes('~') ? Number(l.slug.split('~')[1]) : null,
+        brand: l.product.brand || '', name: l.product.name, image: l.product.image || '', volume: l.product.volume || '',
+        qty: l.qty, unitPrice: l.product.price, lineTotal: l.product.price * l.qty
+      })),
+      subtotal, total, note: order.note || null
+    };
+    import('./cloud.js').then((m) => m.createOrder(cloudOrder, newOrderNumber))
+      .then(finish)
+      .catch(() => { setSending(false); setSendError(true); });
   };
 
   return (
@@ -517,13 +565,13 @@ export function Checkout() {
             <div className="modes" role="radiogroup" aria-label={t('Mode de livraison')}>
               {Object.entries(DELIVERY_MODES).map(([k, m]) => {
                 const price = w ? w[k] : null;
-                const off = w && !price;
+                const off = w && (price === null || price === undefined);
                 return (
                   <label key={k} className={'mode' + (mode === k ? ' is-on' : '') + (off ? ' is-off' : '')}>
                     <input type="radio" name="mode" value={k} checked={mode === k} onChange={set('mode')} disabled={off} />
                     <Icon name={k === 'domicile' ? 'home' : 'box'} size={22} />
                     <span className="mode__txt"><strong>{t(m.label)}</strong>{off ? t('Indisponible dans cette wilaya') : t(m.hint)}</span>
-                    <span className="mode__price">{w ? (off ? '' : fmt(price)) : t('Selon wilaya')}</span>
+                    <span className="mode__price">{w ? (off ? '' : price === 0 ? t('Offerte') : fmt(price)) : t('Selon wilaya')}</span>
                   </label>
                 );
               })}
@@ -548,17 +596,19 @@ export function Checkout() {
           <ul className="mini-lines">
             {lines.map((l) => (
               <li key={l.slug}>
-                <span className={`mini-lines__img tint-${l.product.tint}`}><img src={img(l.product.image)} alt="" width="56" height="56" /><b>{l.qty}</b></span>
+                <span className={`mini-lines__img tint-${l.product.tint}`}><Img src={l.product.image} alt="" width="56" height="56" /><b>{l.qty}</b></span>
                 <span className="mini-lines__name"><strong>{l.product.brand}</strong><bdi className="ptitle">{l.product.name}</bdi><small>{t('Quantité')} : {l.qty}</small></span>
                 <span>{fmt(l.qty * l.product.price)}</span>
               </li>
             ))}
           </ul>
           <div className="summary__row"><span>{t('Sous-total')}</span><span>{fmt(subtotal)}</span></div>
-          <div className="summary__row"><span>{t('Livraison')}{w ? ` · ${wName(w)}` : ''}</span><span>{w ? fmt(fee) : t('Choisissez la wilaya')}</span></div>
+          <div className="summary__row"><span>{t('Livraison')}{w ? ` · ${wName(w)}` : ''}</span><span>{w ? (fee === 0 ? t('Offerte') : fmt(fee)) : t('Choisissez la wilaya')}</span></div>
           {w && <div className="summary__row summary__muted"><span>{t('Délai estimé')}</span><span>{t(w.delay)}</span></div>}
           <div className="summary__row summary__total"><span>{t('Total à payer')}</span><strong>{fmt(total)}</strong></div>
-          <GlassButton type="submit" variant="rose" size="lg" block disabled={sending}>
+          {outLines.length > 0 && <p className="checkout__err" role="alert">{t("Épuisé entre-temps : {p}. Retirez-le du panier pour continuer.", { p: outLines.map((l) => l.product.name).join(", ") })}</p>}
+          {sendError && <p className="checkout__err" role="alert">{t("La commande n’est pas partie (connexion). Réessayez, ou commandez sur WhatsApp.")} <a href={waLink()} target="_blank" rel="noreferrer">WhatsApp</a></p>}
+          <GlassButton type="submit" variant="rose" size="lg" block disabled={sending || outLines.length > 0}>
             {sending ? t('Envoi…') : <>{t('Confirmer la commande')} <Icon name="check" size={19} /></>}
           </GlassButton>
           <p className="summary__pay"><Icon name="cash" size={18} />{t('Paiement en espèces à la livraison')}</p>
@@ -601,7 +651,7 @@ export function Thanks() {
             const p = findProduct(i.slug);
             return (
               <li key={i.slug}>
-                <span className={`mini-lines__img tint-${p?.tint}`}>{p && <img src={img(p.image)} alt="" width="56" height="56" />}<b>{i.qty}</b></span>
+                <span className={`mini-lines__img tint-${p?.tint}`}>{p && <Img src={p.image} alt="" width="56" height="56" />}<b>{i.qty}</b></span>
                 <span className="mini-lines__name"><strong>{i.brand}</strong><bdi className="ptitle">{i.name}</bdi><small>{t('Quantité')} : {i.qty}</small></span>
                 <span>{fmt(i.price * i.qty)}</span>
               </li>
@@ -712,8 +762,8 @@ export function Delivery() {
           {list.map((w) => (
             <div className="rates__row" role="row" key={w.code}>
               <span role="cell"><b>{pad(w.code)}</b>{wName(w)}</span>
-              <span role="cell">{fmt(w.domicile)}</span>
-              <span role="cell">{w.bureau ? fmt(w.bureau) : t('Indisponible')}</span>
+              <span role="cell">{w.domicile === null ? t('Indisponible') : w.domicile === 0 ? t('Offerte') : fmt(w.domicile)}</span>
+              <span role="cell">{w.bureau === null || w.bureau === undefined ? t('Indisponible') : w.bureau === 0 ? t('Offerte') : fmt(w.bureau)}</span>
               <span role="cell">{t(w.delay)}</span>
             </div>
           ))}
