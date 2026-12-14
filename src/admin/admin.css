@@ -793,3 +793,29 @@ a.arow:hover { background: #faf9f6; }
 .acat-pick:not(.is-empty) { border-style: solid; border-color: var(--a-line); }
 .acat-pick .aphoto-box { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; }
 .acat-pick:disabled { cursor: progress; }
+
+/* ---------- Envoi Yalidine ---------- */
+.ayal { display: grid; gap: 1rem; }
+.ayal__steps { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; font-size: 14px; color: var(--ink-2); }
+.ayal__opts { display: grid; gap: .6rem; padding: .9rem 1rem; border: 1px solid var(--line); border-radius: 12px; }
+.ayal__bar { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; font-size: 14px; color: var(--ink-2); }
+.ayal__bar > span { margin-right: auto; }
+.ayal__list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.ayal__row { display: grid; grid-template-columns: auto 1fr; gap: .75rem; align-items: start; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--a-panel, #fff); }
+.ayal__row.is-on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.ayal__row.is-bad { background: #fff8f5; }
+.ayal__pick { padding-top: .15rem; }
+.ayal__pick input { width: 20px; height: 20px; accent-color: var(--ink); cursor: pointer; }
+.ayal__pick input:disabled { cursor: not-allowed; }
+.ayal__main { display: grid; gap: .35rem; min-width: 0; }
+.ayal__top { margin: 0; display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: baseline; }
+.ayal__cod { margin-left: auto; }
+.ayal__place { margin: 0; font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
+.ayal__desk { max-width: 100%; }
+.ayal__desk select { font-size: 15px; }
+.ayal__sent { margin: 0; display: inline-flex; align-items: center; gap: .35rem; font-size: 13px; color: #1f7a4d; }
+.ayal__err { margin: 0; display: inline-flex; align-items: center; gap: .35rem; font-size: 13px; font-weight: 600; color: #b3261e; }
+.ayal__tag { display: inline-block; margin-left: .4rem; padding: .05rem .45rem; border-radius: 999px; font-size: 11px; font-weight: 700; background: #fde8e8; color: #c4161c; vertical-align: middle; }
+@media (max-width: 640px) {
+  .ayal__cod { margin-left: 0; }
+}

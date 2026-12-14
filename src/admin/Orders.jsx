@@ -6,6 +6,7 @@ import { Btn, ConfirmBtn, Empty, fmtDate, PageHead, SearchBox, Sheet, StatusPill
 import { Icon } from './icons.jsx';
 import { useSession } from './session.jsx';
 import { SkeletonRows } from './Dashboard.jsx';
+import YalidineExport from './YalidineExport.jsx';
 
 const langLabel = (l) => (l === 'ar' ? 'arabe' : 'français');
 const intl = (phone) => (phone ? `213${String(phone).replace(/^0/, '')}` : '');
@@ -18,10 +19,12 @@ export default function Orders() {
   const [tab, setTab] = useState('nouvelle');
   const [q, setQ] = useState('');
   const openId = params.get('o');
+  const yal = params.get('yal'); // « all » ou l’id d’une commande
 
   const orders = useMemo(() => items.map((o) => ({ ...o, ms: millis(o.createdAt) })).sort((a, b) => b.ms - a.ms), [items]);
   const counts = useMemo(() => Object.fromEntries(STATUSES.map((s) => [s.id, orders.filter((o) => o.status === s.id).length])), [orders]);
   const active = orders.find((o) => o.id === openId);
+  const toShip = orders.filter((o) => o.status === 'confirmée' && !o.yalidine).length;
 
   useEffect(() => { if (!loading && orders.length && counts.nouvelle === 0 && tab === 'nouvelle' && !q) setTab('all'); }, [loading]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -35,7 +38,9 @@ export default function Orders() {
 
   return (
     <div className="apage">
-      <PageHead title="Commandes" sub={loading ? 'Chargement…' : `${orders.length} commande${orders.length > 1 ? 's' : ''} · ${counts.nouvelle || 0} à confirmer`} />
+      <PageHead title="Commandes" sub={loading ? 'Chargement…' : `${orders.length} commande${orders.length > 1 ? 's' : ''} · ${counts.nouvelle || 0} à confirmer`}>
+        <Btn icon="truck" onClick={() => setParam('yal', 'all')} disabled={loading}>Envoyer à Yalidine{toShip ? ` (${toShip})` : ''}</Btn>
+      </PageHead>
       <div className="atabs" role="tablist" aria-label="Statut">
         {[{ id: 'all', label: 'Toutes' }, ...STATUSES].map((s) => (
           <button key={s.id} type="button" role="tab" aria-selected={tab === s.id && !q} className={`atab${tab === s.id && !q ? ' is-on' : ''}`} onClick={() => { setTab(s.id); setQ(''); }}>
@@ -66,14 +71,17 @@ export default function Orders() {
               <span role="cell"><b>{o.shipping?.wilaya}</b><small>{o.shipping?.commune} · {o.shipping?.mode === 'bureau' ? 'Bureau' : 'Domicile'}</small></span>
               <span role="cell" className="num">{(o.items || []).reduce((s, i) => s + (i.qty || 0), 0)} art.</span>
               <span role="cell" className="r num"><b>{formatDA(o.total || 0)}</b></span>
-              <span role="cell"><StatusPill status={o.status}>{statusLabel(o.status)}</StatusPill></span>
+              <span role="cell"><StatusPill status={o.status}>{statusLabel(o.status)}</StatusPill>{o.yalidine && <small className="ayal__tag">Yalidine</small>}</span>
             </button>
           ))}
         </div>
       )}
 
-      {openId && (
+      {openId && !yal && (
         <OrderSheet key={openId} order={active} loading={loading} onClose={() => setParam('o', null)} />
+      )}
+      {yal && !loading && (
+        <YalidineExport orders={orders} onlyId={yal === 'all' ? null : yal} onClose={() => setParam('yal', null)} />
       )}
     </div>
   );
@@ -168,6 +176,14 @@ function OrderSheet({ order, loading, onClose }) {
             <div><dt>Frais</dt><dd className="num">{s.fee ? formatDA(s.fee) : 'Offerts'}</dd></div>
           </dl>
           <button type="button" className="abtn abtn--ghost abtn--sm" onClick={() => copy(`${c.fullName} · ${c.phone}\n${address}`, 'Adresse')}><Icon name="copy" size={16} /> Copier pour le livreur</button>
+        </section>
+
+        <section className="aorder__block">
+          <h3>Yalidine</h3>
+          {order.yalidine
+            ? <p className="ayal__sent"><Icon name="check" size={14} /> Envoyée dans un fichier Yalidine le {fmtDate(millis(order.yalidine.at))}{order.yalidine.by ? ` par ${order.yalidine.by}` : ''}{order.yalidine.deskId ? ` · bureau ${order.yalidine.deskId}` : ''}</p>
+            : <p className="afield__hint">Pas encore envoyée à Yalidine.</p>}
+          <Btn variant="line" size="sm" icon="truck" onClick={() => setParam('yal', order.id)}>{order.yalidine ? 'Renvoyer à Yalidine' : 'Envoyer à Yalidine'}</Btn>
         </section>
 
         <section className="aorder__block">

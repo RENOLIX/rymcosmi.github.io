@@ -14,20 +14,58 @@ const currentPath = () => {
 
 export const href = (to) => root + (to === '/' ? '/' : to);
 
+/* Position de défilement de chaque page de l’historique : le retour arrière ramène au bon endroit,
+   une fois la page redessinée (le navigateur le ferait trop tôt, sur une page encore vide). */
+if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+const saveScroll = () => {
+  try { window.history.replaceState({ ...(window.history.state || {}), y: window.scrollY }, ''); } catch { /* navigateur restreint */ }
+};
+let restoreRun = 0;
+function restoreScroll(y) {
+  const run = ++restoreRun;
+  let tries = 0;
+  const step = () => {
+    if (run !== restoreRun) return;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    window.scrollTo(0, Math.min(y, Math.max(0, max)));
+    // la page s’allonge quand le catalogue et les images arrivent : on réessaie un court moment
+    if (max < y && tries++ < 40) setTimeout(step, 50);
+  };
+  requestAnimationFrame(step);
+}
+// Fondu entre les pages seulement sur ordinateur : sur téléphone (Safari, Instagram…), il peut laisser l’écran blanc
+const smooth = () => document.startViewTransition && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 export function go(to, { replace = false } = {}) {
   const url = href(to);
   if (url === window.location.pathname + window.location.search) return;
+  if (!replace) saveScroll();
   const swap = () => {
-    window.history[replace ? 'replaceState' : 'pushState']({}, '', url);
+    restoreRun++;
+    window.history[replace ? 'replaceState' : 'pushState']({ y: 0 }, '', url);
     listeners.forEach((l) => l());
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo(0, 0);
   };
-  // Fondu enchaîné natif entre les pages quand le navigateur le permet
-  if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(swap);
-  else swap();
+  if (smooth()) {
+    try { document.startViewTransition(swap); } catch { swap(); }
+  } else swap();
 }
 
-window.addEventListener('popstate', () => listeners.forEach((l) => l()));
+window.addEventListener('popstate', (e) => {
+  listeners.forEach((l) => l());
+  restoreScroll(Number(e.state?.y) || 0);
+});
+// défilement mémorisé aussi quand on quitte le site (WhatsApp, Instagram) puis qu’on revient
+window.addEventListener('pagehide', saveScroll);
+let scrollTimer = 0;
+window.addEventListener('scroll', () => { clearTimeout(scrollTimer); scrollTimer = setTimeout(saveScroll, 250); }, { passive: true });
+// page reprise depuis le cache du téléphone : on la redessine
+window.addEventListener('pageshow', (e) => {
+  if (!e.persisted) return;
+  listeners.forEach((l) => l());
+  if (!document.getElementById('root')?.childElementCount) window.location.reload();
+});
 
 export function useRoute() {
   const full = useSyncExternalStore(

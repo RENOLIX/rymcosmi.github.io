@@ -66,6 +66,9 @@ export default {
   /* ---------- Bandeau, garanties ---------- */
   'Livraison offerte : Alger dès 15 000 DA · ailleurs dès 20 000 DA': 'توصيل مجاني: العاصمة ابتداءً من 15 000 دج · باقي الولايات ابتداءً من 20 000 دج',
   'Offerte': 'مجاني',
+  'Un petit souci d’affichage': 'مشكلة بسيطة في العرض',
+  'Rechargez la page pour continuer vos achats.': 'أعيدي تحميل الصفحة لمواصلة التسوق.',
+  'Recharger': 'إعادة التحميل',
   'Offerte à Alger': 'مجاني في العاصمة',
   'Livraison dans les 69 wilayas': 'التوصيل إلى 69 ولاية',
   'Paiement à la livraison': 'الدفع عند الاستلام',

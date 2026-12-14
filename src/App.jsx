@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { Component, useEffect, useRef, useState } from 'react';
 import { startCloud, useCatalog } from './data.js';
 import { go, useRoute, useStore } from './store.jsx';
-import { AnnounceBar, CartDrawer, Footer, Header, MenuDrawer, SearchPanel, Toast, WhatsAppFloat } from './ui.jsx';
+import { AnnounceBar, CartDrawer, Footer, GlassButton, Header, MenuDrawer, SearchPanel, Toast, WhatsAppFloat } from './ui.jsx';
 import { Brands, CartPage, Checkout, Contact, Delivery, Home, NotFound, ProductPage, Shop, Terms, Thanks } from './pages.jsx';
 import { t, useLang } from './i18n.js';
 
@@ -19,6 +19,31 @@ function Page() {
   if (a === 'conditions') return <Terms />;
   if (a === 'marques') return <Brands />;
   return <NotFound />;
+}
+
+/* Filet de sécurité : si une page plante, on affiche un message au lieu d’un écran blanc,
+   et on recharge une fois automatiquement (souvent une ancienne version gardée en cache). */
+class Safe extends Component {
+  constructor(props) { super(props); this.state = { failed: false }; }
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(error) {
+    console.error(error);
+    try {
+      const k = 'rzm_reload';
+      const last = Number(sessionStorage.getItem(k)) || 0;
+      if (Date.now() - last > 60000) { sessionStorage.setItem(k, String(Date.now())); window.location.reload(); }
+    } catch { /* stockage bloqué */ }
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="page thanks">
+        <h1 className="h1">{t('Un petit souci d’affichage')}</h1>
+        <p className="thanks__lead">{t('Rechargez la page pour continuer vos achats.')}</p>
+        <GlassButton variant="rose" onClick={() => window.location.reload()}>{t('Recharger')}</GlassButton>
+      </div>
+    );
+  }
 }
 
 /* Barre de navigation en verre liquide (« effet glace »), en bas de l'écran sur téléphone et tablette */
@@ -77,7 +102,7 @@ export default function App() {
       <AnnounceBar />
       <Header onMenu={() => setMenu(true)} onSearch={() => setSearch(true)} />
       <main id="main" key={path}>
-        <Page />
+        <Safe><Page /></Safe>
       </main>
       <Footer />
       <MenuDrawer open={menu} onClose={() => setMenu(false)} />

@@ -204,6 +204,15 @@ export async function setOrderStatus(orderId, status, user) {
   });
 }
 
+/** Note sur chaque commande qu’elle est partie dans un fichier d’importation Yalidine. */
+export async function markYalidine(list, user) {
+  const batch = writeBatch(db);
+  const by = user?.name || user?.email || 'admin';
+  for (const { id, deskId, open } of list) {
+    batch.update(doc(db, 'orders', id), { yalidine: { at: serverTimestamp(), by, deskId: deskId || null, open }, updatedAt: serverTimestamp() });
+  }
+  await batch.commit();
+}
 export const setOrderNote = (orderId, adminNote) => updateDoc(doc(db, 'orders', orderId), { adminNote, updatedAt: serverTimestamp() });
 export const deleteOrder = (orderId) => deleteDoc(doc(db, 'orders', orderId));
 

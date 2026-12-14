@@ -160,8 +160,10 @@ function useLockScroll(open) {
   useEffect(() => {
     if (!open) return undefined;
     const y = window.scrollY;
+    const at = window.location.href;
     document.documentElement.classList.add('is-locked');
-    return () => { document.documentElement.classList.remove('is-locked'); window.scrollTo(0, y); };
+    // on ne remet la position que si l’on est resté sur la même page (sinon la nouvelle page s’ouvrirait au milieu)
+    return () => { document.documentElement.classList.remove('is-locked'); if (window.location.href === at) window.scrollTo(0, y); };
   }, [open]);
 }
 function useEscape(open, close) {
