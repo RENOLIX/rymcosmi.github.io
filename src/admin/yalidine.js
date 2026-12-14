@@ -79,6 +79,12 @@ export function rowOf(order, { deskId = null, open = 'NON' } = {}) {
   const place = placeOf(s);
   const { nom, prenom } = splitName(order.customer?.fullName);
   const total = Math.round(Number(order.total) || 0);
+  const fee = Math.round(Number(s.fee) || 0);
+  // Livraison offerte sur le site : Yalidine encaisse le total et prend ses frais sur notre solde (« livraison gratuite »,
+  // refusée par Yalidine si le solde ne couvre pas les frais). Sinon : Yalidine encaisse le prix des produits
+  // + ses propres frais de livraison (= total du site tant que nos tarifs sont les siens).
+  const free = fee <= 0;
+  const price = free ? total : Math.max(0, total - fee);
   const bureau = s.mode === 'bureau';
   return [
     DEPART,
@@ -91,11 +97,11 @@ export function rowOf(order, { deskId = null, open = 'NON' } = {}) {
     bureau && deskId ? Number(deskId) : '',
     String(order.number || order.id),
     productText(order.items),
-    total, // montant que le livreur encaisse : exactement le total payé par la cliente sur le site
+    price,
     'non',
-    total,
+    price,
     '', '', '', '',
-    'OUI', // frais Yalidine à notre charge : la cliente paie le total du site, rien de plus
+    free ? 'OUI' : '',
     '',
     '',
     1,

@@ -135,7 +135,7 @@ export default function YalidineExport({ orders, onlyId, onClose }) {
                 );
               })}
             </ul>
-            <p className="afield__hint">Montant encaissé par le livreur = total de la commande sur le site (livraison comprise). Les frais Yalidine sont marqués « livraison gratuite » : la cliente ne paie rien de plus, Yalidine les retire de votre versement.</p>
+            <p className="afield__hint">Montant encaissé : prix des produits + frais de livraison Yalidine (gardez sur le site les mêmes tarifs que Yalidine : la cliente paie alors exactement le total affiché). Commandes à livraison offerte : envoyées en « livraison gratuite », Yalidine prend ses frais sur votre solde, qui doit les couvrir, sinon Yalidine refuse le fichier.</p>
           </>
         )}
       </div>
