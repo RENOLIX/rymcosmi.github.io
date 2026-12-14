@@ -178,3 +178,76 @@ export function download(blob, name) {
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
+
+/* ---------------------------------------------------------------- envoi automatique (API Yalidine via le relais) */
+/* Relais Google Apps Script « Relais Yalidine - Rzm Beauty » : il garde les clés API Yalidine
+   et n'accepte que les membres actifs de l'équipe connectés au panel. */
+export const RELAY_URL = 'https://script.google.com/macros/s/AKfycbwdR3QbGmwjkr4I0iAqXFDMLyxOI-E2Rwt1DEL2AUiuloYQwdUphSo2_0HInrFxnElR/exec';
+export const YALIDINE_LABEL = (tracking) => `https://yalidine.app/app/bordereau.php?tracking=${encodeURIComponent(tracking)}`;
+
+/** Colis au format de l'API Yalidine (POST /v1/parcels), mêmes règles que le fichier. */
+export function parcelOf(order, { deskId = null, open = 'NON' } = {}) {
+  const r = rowOf(order, { deskId, open });
+  const bureau = order.shipping?.mode === 'bureau';
+  return {
+    order_id: r[8],
+    from_wilaya_name: r[0],
+    firstname: r[2],
+    familyname: r[1],
+    contact_phone: r[3],
+    address: r[4] || r[5],
+    to_commune_name: r[5],
+    to_wilaya_name: r[6],
+    product_list: r[9] || 'Cosmétiques',
+    price: r[10],
+    do_insurance: false,
+    declared_value: r[12],
+    length: 20, width: 15, height: 10, weight: 1,
+    freeshipping: r[17] === 'OUI',
+    is_stopdesk: bureau,
+    ...(bureau && deskId ? { stopdesk_id: Number(deskId) } : {}),
+    has_exchange: false,
+    opening_decision: open === 'OUI' ? 'accept' : 'reject',
+  };
+}
+
+async function relay(payload) {
+  if (!RELAY_URL) throw new Error('relais-absent');
+  const { adminAuth } = await import('./fb.js');
+  const idToken = await adminAuth.currentUser?.getIdToken();
+  if (!idToken) throw new Error('non-connecte');
+  // text/plain : requête simple, acceptée par Google Apps Script sans vérification préalable du navigateur
+  const res = await fetch(RELAY_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ ...payload, idToken }) });
+  return res.json();
+}
+
+const ERRORS = {
+  'non-autorise': 'Accès refusé : reconnectez-vous au panel.',
+  'cles-manquantes': 'Clés API Yalidine absentes du relais.',
+  'relais-absent': 'Relais Yalidine pas encore branché.',
+  'non-connecte': 'Session expirée : reconnectez-vous.',
+};
+export const relayError = (code, message) => ERRORS[code] || message || 'Yalidine ne répond pas. Réessayez.';
+
+/**
+ * Crée les colis chez Yalidine. Renvoie, pour chaque commande, { ok, tracking, label } ou { ok: false, message }.
+ */
+export async function sendParcels(items) {
+  const parcels = items.map(({ order, deskId, open }) => parcelOf(order, { deskId, open }));
+  const r = await relay({ action: 'create', parcels });
+  if (!r?.ok && !r?.result) return Object.fromEntries(items.map(({ order }) => [order.id, { ok: false, message: relayError(r?.error, r?.message) }]));
+  const result = r.result || {};
+  return Object.fromEntries(items.map(({ order }, i) => {
+    const x = result[parcels[i].order_id];
+    if (x?.success && x.tracking) return [order.id, { ok: true, tracking: x.tracking, label: x.label || YALIDINE_LABEL(x.tracking) }];
+    const msg = x?.message || result?.error?.message || (typeof result === 'string' ? result : '') || `Refus de Yalidine (code ${r.status || '?'})`;
+    return [order.id, { ok: false, message: msg }];
+  }));
+}
+
+/** Supprime un colis encore « en préparation » chez Yalidine. */
+export async function deleteParcel(tracking) {
+  const r = await relay({ action: 'delete', tracking });
+  const row = Array.isArray(r?.result) ? r.result[0] : r?.result;
+  return { ok: Boolean(r?.ok && (row?.deleted ?? true)), message: relayError(r?.error, r?.message) };
+}

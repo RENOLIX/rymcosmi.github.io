@@ -3,7 +3,7 @@ import { fmtDA, markYalidine, millis, setOrderStatus } from './data.js';
 import { Btn, Empty, fmtDate, Select, Sheet, useToast } from './kit.jsx';
 import { Icon } from './icons.jsx';
 import { useSession } from './session.jsx';
-import { buildFile, desksFor, download, placeOf, problemsOf, rowOf, YALIDINE_IMPORT_URL } from './yalidine.js';
+import { buildFile, desksFor, download, placeOf, problemsOf, RELAY_URL, rowOf, sendParcels, YALIDINE_IMPORT_URL, YALIDINE_LABEL } from './yalidine.js';
 
 const OPEN_KEY = 'rzm_yal_open';
 const readOpen = () => { try { return localStorage.getItem(OPEN_KEY) === 'OUI' ? 'OUI' : 'NON'; } catch { return 'NON'; } };
@@ -31,7 +31,9 @@ export default function YalidineExport({ orders, onlyId, onClose }) {
   const [picked, setPicked] = useState(() => new Set(onlyId ? [onlyId] : []));
   const [open, setOpen] = useState(readOpen);
   const [ship, setShip] = useState(true);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState('');
+  const [results, setResults] = useState({}); // id → { ok, tracking, label } ou { ok: false, message }
+  const auto = Boolean(RELAY_URL);
 
   const checks = useMemo(() => Object.fromEntries(pool.map((o) => [o.id, problemsOf(o, desks[o.id])])), [pool, desks]);
   const chosen = pool.filter((o) => picked.has(o.id));
@@ -42,9 +44,32 @@ export default function YalidineExport({ orders, onlyId, onClose }) {
   const allOk = pool.filter((o) => !checks[o.id].length);
   const selectAll = () => setPicked(new Set(allOk.map((o) => o.id)));
 
+  /* Envoi direct : les colis sont créés chez Yalidine, le numéro de suivi est noté sur chaque commande. */
+  const push = async () => {
+    if (!ready) return;
+    setBusy('api');
+    try {
+      try { localStorage.setItem(OPEN_KEY, open); } catch { /* stockage bloqué */ }
+      const res = await sendParcels(chosen.map((o) => ({ order: o, deskId: desks[o.id] || null, open })));
+      setResults((r) => ({ ...r, ...res }));
+      const done = chosen.filter((o) => res[o.id]?.ok);
+      if (done.length) {
+        await markYalidine(done.map((o) => ({ id: o.id, deskId: desks[o.id] ? Number(desks[o.id]) : null, open, tracking: res[o.id].tracking, label: res[o.id].label })), me);
+        if (ship) for (const o of done) if (o.status === 'confirmée') await setOrderStatus(o.id, 'expédiée', me);
+      }
+      const failed = chosen.length - done.length;
+      toast(failed ? `${done.length} colis créé${done.length > 1 ? 's' : ''} chez Yalidine, ${failed} refusé${failed > 1 ? 's' : ''} : voir le détail.` : `${done.length} colis créé${done.length > 1 ? 's' : ''} chez Yalidine.`, failed ? 'error' : undefined);
+      setPicked(new Set(chosen.filter((o) => !res[o.id]?.ok).map((o) => o.id)));
+    } catch {
+      toast('Yalidine ne répond pas. Vérifiez la connexion et réessayez.', 'error');
+    } finally {
+      setBusy('');
+    }
+  };
+
   const send = async () => {
     if (!ready) return;
-    setBusy(true);
+    setBusy('file');
     try {
       try { localStorage.setItem(OPEN_KEY, open); } catch { /* stockage bloqué */ }
       const rows = chosen.map((o) => rowOf(o, { deskId: desks[o.id] || null, open }));
@@ -59,26 +84,30 @@ export default function YalidineExport({ orders, onlyId, onClose }) {
     } catch {
       toast('Le fichier est téléchargé, mais le suivi des commandes n’a pas été enregistré. Vérifiez la connexion.', 'error');
     } finally {
-      setBusy(false);
+      setBusy('');
     }
   };
 
   return (
-    <Sheet open wide onClose={onClose} locked={busy} title="Envoyer à Yalidine"
-      sub="Crée le fichier d’importation officiel Yalidine (noms de wilayas et communes vérifiés), à importer en un clic sur yalidine.app."
+    <Sheet open wide onClose={onClose} locked={Boolean(busy)} title="Envoyer à Yalidine"
+      sub={auto ? 'Crée les colis directement chez Yalidine (noms de wilayas et communes vérifiés) et note le numéro de suivi sur chaque commande.' : 'Crée le fichier d’importation officiel Yalidine (noms de wilayas et communes vérifiés), à importer en un clic sur yalidine.app.'}
       footer={(
         <>
-          <a className="abtn abtn--line" href={YALIDINE_IMPORT_URL} target="_blank" rel="noreferrer"><Icon name="external" size={16} /> Ouvrir l’import Yalidine</a>
+          {auto
+            ? <Btn variant="line" busy={busy === 'file'} disabled={!ready || Boolean(busy)} onClick={send}>Fichier d’import (secours)</Btn>
+            : <a className="abtn abtn--line" href={YALIDINE_IMPORT_URL} target="_blank" rel="noreferrer"><Icon name="external" size={16} /> Ouvrir l’import Yalidine</a>}
           <span className="asheet__spacer" />
-          <Btn icon="truck" busy={busy} disabled={!ready} onClick={send}>
-            {chosen.length ? `Télécharger le fichier (${chosen.length} colis)` : 'Choisissez des commandes'}
+          <Btn icon="truck" busy={busy === (auto ? 'api' : 'file')} disabled={!ready || Boolean(busy)} onClick={auto ? push : send}>
+            {!chosen.length ? 'Choisissez des commandes' : auto ? `Envoyer à Yalidine (${chosen.length} colis)` : `Télécharger le fichier (${chosen.length} colis)`}
           </Btn>
         </>
       )}>
       <div className="ayal">
         <ol className="ayal__steps">
           <li>Cochez les commandes à envoyer{onlyId ? '' : ' (seules les commandes confirmées apparaissent)'}.</li>
-          <li>Téléchargez le fichier, puis sur Yalidine : <b>Colis › Importer des colis</b>, choisissez le fichier, cochez la case de confirmation et cliquez <b>Importer les colis</b>.</li>
+          {auto
+            ? <li>Cliquez <b>Envoyer à Yalidine</b> : les colis sont créés tout de suite, « en préparation », avec leur numéro de suivi.</li>
+            : <li>Téléchargez le fichier, puis sur Yalidine : <b>Colis › Importer des colis</b>, choisissez le fichier, cochez la case de confirmation et cliquez <b>Importer les colis</b>.</li>}
         </ol>
 
         <div className="ayal__opts">
@@ -128,8 +157,10 @@ export default function YalidineExport({ orders, onlyId, onClose }) {
                           {options.map((d) => <option key={d.id} value={d.id}>{d.commune} · {d.name} ({d.id})</option>)}
                         </Select>
                       )}
-                      {o.yalidine && <p className="ayal__sent"><Icon name="check" size={14} /> Déjà envoyée le {fmtDate(millis(o.yalidine.at))}{o.yalidine.by ? ` par ${o.yalidine.by}` : ''}</p>}
+                      {o.yalidine && !results[o.id] && <p className="ayal__sent"><Icon name="check" size={14} /> Déjà envoyée le {fmtDate(millis(o.yalidine.at))}{o.yalidine.by ? ` par ${o.yalidine.by}` : ''}{o.yalidine.tracking ? ` · ${o.yalidine.tracking}` : ''}</p>}
                       {errs.length > 0 && <p className="ayal__err"><Icon name="alert" size={14} /> {errs.join(' · ')}</p>}
+                      {results[o.id]?.ok && <p className="ayal__sent"><Icon name="check" size={14} /> Créé chez Yalidine : <a href={results[o.id].label || YALIDINE_LABEL(results[o.id].tracking)} target="_blank" rel="noreferrer"><b>{results[o.id].tracking}</b></a></p>}
+                      {results[o.id] && !results[o.id].ok && <p className="ayal__err"><Icon name="alert" size={14} /> Refusé par Yalidine : {results[o.id].message}</p>}
                     </div>
                   </li>
                 );

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Photo } from './media.jsx';
 import { setParam, useRoute } from './route.js';
-import { fmtDA as formatDA, deleteOrder, millis, setOrderNote, setOrderStatus, STATUSES, statusLabel, useCollection } from './data.js';
+import { clearYalidine, fmtDA as formatDA, deleteOrder, millis, setOrderNote, setOrderStatus, STATUSES, statusLabel, useCollection } from './data.js';
 import { Btn, ConfirmBtn, Empty, fmtDate, PageHead, SearchBox, Sheet, StatusPill, useToast } from './kit.jsx';
 import { Icon } from './icons.jsx';
 import { useSession } from './session.jsx';
 import { SkeletonRows } from './Dashboard.jsx';
 import YalidineExport from './YalidineExport.jsx';
+import { deleteParcel, YALIDINE_LABEL } from './yalidine.js';
 
 const langLabel = (l) => (l === 'ar' ? 'arabe' : 'français');
 const intl = (phone) => (phone ? `213${String(phone).replace(/^0/, '')}` : '');
@@ -121,6 +122,19 @@ function OrderSheet({ order, loading, onClose }) {
     setBusy('delete');
     try { await deleteOrder(order.id); toast('Commande supprimée.'); onClose(); } catch { toast('Suppression impossible.', 'error'); setBusy(''); }
   };
+  const dropParcel = async () => {
+    setBusy('yal');
+    try {
+      const r = await deleteParcel(order.yalidine.tracking);
+      if (!r.ok) { toast(`Colis non supprimé : il n’est peut-être plus « en préparation ». ${r.message || ''}`, 'error'); return; }
+      await clearYalidine(order.id);
+      toast('Colis supprimé chez Yalidine.');
+    } catch {
+      toast('Yalidine ne répond pas. Réessayez.', 'error');
+    } finally {
+      setBusy('');
+    }
+  };
   const copy = async (text, what) => {
     try { await navigator.clipboard.writeText(text); toast(`${what} copié.`); } catch { /* presse-papiers refusé */ }
   };
@@ -181,9 +195,15 @@ function OrderSheet({ order, loading, onClose }) {
         <section className="aorder__block">
           <h3>Yalidine</h3>
           {order.yalidine
-            ? <p className="ayal__sent"><Icon name="check" size={14} /> Envoyée dans un fichier Yalidine le {fmtDate(millis(order.yalidine.at))}{order.yalidine.by ? ` par ${order.yalidine.by}` : ''}{order.yalidine.deskId ? ` · bureau ${order.yalidine.deskId}` : ''}</p>
+            ? <p className="ayal__sent"><Icon name="check" size={14} /> {order.yalidine.tracking ? 'Colis créé chez Yalidine' : 'Envoyée dans un fichier Yalidine'} le {fmtDate(millis(order.yalidine.at))}{order.yalidine.by ? ` par ${order.yalidine.by}` : ''}{order.yalidine.deskId ? ` · bureau ${order.yalidine.deskId}` : ''}</p>
             : <p className="afield__hint">Pas encore envoyée à Yalidine.</p>}
-          <Btn variant="line" size="sm" icon="truck" onClick={() => setParam('yal', order.id)}>{order.yalidine ? 'Renvoyer à Yalidine' : 'Envoyer à Yalidine'}</Btn>
+          {order.yalidine?.tracking && (
+            <div className="aorder__acts">
+              <a className="abtn abtn--ink abtn--sm" href={order.yalidine.label || YALIDINE_LABEL(order.yalidine.tracking)} target="_blank" rel="noreferrer"><Icon name="printer" size={16} /> Bordereau {order.yalidine.tracking}</a>
+              <ConfirmBtn size="sm" onConfirm={dropParcel} busy={busy === 'yal'} confirmLabel="Oui, supprimer chez Yalidine">Supprimer le colis</ConfirmBtn>
+            </div>
+          )}
+          {!order.yalidine?.tracking && <Btn variant="line" size="sm" icon="truck" onClick={() => setParam('yal', order.id)}>{order.yalidine ? 'Renvoyer à Yalidine' : 'Envoyer à Yalidine'}</Btn>}
         </section>
 
         <section className="aorder__block">
