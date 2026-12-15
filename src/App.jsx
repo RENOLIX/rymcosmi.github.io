@@ -95,7 +95,7 @@ export default function App() {
   useEffect(() => { setMenu(false); setSearch(false); }, [path]);
   const { query } = useRoute();
   const qs = query.toString();
-  useEffect(() => { pageView(); }, [path, qs]); // Meta Pixel : une vue par page
+  useEffect(() => { pageView(); }, [path, qs]); // Meta Pixel : le pixel compte lui-même les changements de page
   const openSearch = useRef(() => setSearch(true)).current;
   const closeSearch = useRef(() => setSearch(false)).current;
   // la barre en verre reste au-dessus du voile de la recherche (effet visible, onglets cliquables)

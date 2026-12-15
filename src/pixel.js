@@ -1,15 +1,24 @@
-/* Meta Pixel (1289198366962384) : le code de base est dans index.html (PageView du premier chargement).
-   Ici : PageView à chaque changement de page de l'appli, et les événements de vente. */
-const fbq = (...a) => { try { if (typeof window.fbq === 'function') window.fbq(...a); } catch { /* pixel bloqué */ } };
+/* Meta Pixel (1289198366962384) : le code de base est dans index.html (PageView au chargement,
+   puis le pixel compte lui-même chaque changement de page). Ici : les événements de vente. */
+const send = (a) => { try { if (typeof window.fbq === 'function') window.fbq(...a); } catch { /* pixel bloqué */ } };
+/* File d’attente : chaque événement part un peu après le changement de page, un par un,
+   pour que le pixel ait le temps de l’envoyer (sinon les événements simultanés se perdent). */
+const queue = [];
+let timer = 0;
+const flush = () => {
+  timer = 0;
+  const next = queue.shift();
+  if (next) send(next);
+  if (queue.length) timer = setTimeout(flush, 350);
+};
+const fbq = (...a) => {
+  queue.push(a);
+  if (!timer) timer = setTimeout(flush, 400);
+};
 
-let last = typeof window !== 'undefined' ? window.location.pathname + window.location.search : '';
-/** Nouvelle page affichée (navigation interne, retour arrière) : un PageView, jamais deux pour la même adresse. */
-export function pageView() {
-  const now = window.location.pathname + window.location.search;
-  if (now === last) return;
-  last = now;
-  fbq('track', 'PageView');
-}
+/** Changement de page : le pixel Meta le détecte tout seul (history.pushState) et envoie le PageView.
+    Un PageView manuel en plus serait ignoré par le pixel ; on garde la fonction pour la lisibilité. */
+export function pageView() {}
 
 const id = (slug) => String(slug || '').split('~')[0];
 
