@@ -1,4 +1,4 @@
-/* Meta Pixel (1702131001494459) : le code de base est dans index.html (PageView du premier chargement).
+/* Meta Pixel (1289198366962384) : le code de base est dans index.html (PageView du premier chargement).
    Ici : PageView à chaque changement de page de l'appli, et les événements de vente. */
 const fbq = (...a) => { try { if (typeof window.fbq === 'function') window.fbq(...a); } catch { /* pixel bloqué */ } };
 
