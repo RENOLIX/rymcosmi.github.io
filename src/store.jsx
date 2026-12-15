@@ -1,6 +1,7 @@
 /* Routeur léger (liens propres sous le sous-dossier GitHub Pages) et panier persistant. */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { BASE, findProduct, useCatalog } from './data.js';
+import { addToCart } from './pixel.js';
 
 /* ================= Routeur ================= */
 const root = BASE.replace(/\/$/, '');
@@ -115,6 +116,7 @@ export function StoreProvider({ children }) {
   }, []);
 
   const add = useCallback((slug, qty = 1, { open = true } = {}) => {
+    addToCart(findProduct(slug), qty);
     setItems((list) => {
       const found = list.find((i) => i.slug === slug);
       if (found) return list.map((i) => (i.slug === slug ? { ...i, qty: Math.min(10, i.qty + qty) } : i));

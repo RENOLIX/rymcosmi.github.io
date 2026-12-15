@@ -4,6 +4,7 @@ import { go, useRoute, useStore } from './store.jsx';
 import { AnnounceBar, CartDrawer, Footer, GlassButton, Header, MenuDrawer, SearchPanel, Toast, WhatsAppFloat } from './ui.jsx';
 import { Brands, CartPage, Checkout, Contact, Delivery, Home, NotFound, ProductPage, Shop, Terms, Thanks } from './pages.jsx';
 import { t, useLang } from './i18n.js';
+import { pageView } from './pixel.js';
 
 function Page() {
   const { parts } = useRoute();
@@ -92,6 +93,9 @@ export default function App() {
   useEffect(() => { startCloud(); }, []);
   useLang(); // toute l'interface se met à jour quand la langue change
   useEffect(() => { setMenu(false); setSearch(false); }, [path]);
+  const { query } = useRoute();
+  const qs = query.toString();
+  useEffect(() => { pageView(); }, [path, qs]); // Meta Pixel : une vue par page
   const openSearch = useRef(() => setSearch(true)).current;
   const closeSearch = useRef(() => setSearch(false)).current;
   // la barre en verre reste au-dessus du voile de la recherche (effet visible, onglets cliquables)

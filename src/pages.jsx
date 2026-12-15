@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { initiateCheckout, purchase, viewContent } from './pixel.js';
 const FREE_ALGER = 15000, FREE_OTHER = 20000;
 const freeFrom = (code) => (Number(code) === 16 ? FREE_ALGER : FREE_OTHER);
 import Icon from './Icon.jsx';
@@ -289,6 +290,7 @@ export function ProductPage({ slug }) {
   const title = p ? `${p.brand} ${p.name}`.trim() : 'Produit introuvable';
   useTitle(title, p ? `${title}${p.volume ? ` (${p.volume})` : ''} à ${fmt(p.price)} : produit original. Paiement à la livraison dans les 69 wilayas d’Algérie.` : undefined);
   useEffect(() => { setQty(1); setView(0); setOpt(0); }, [slug]);
+  useEffect(() => { viewContent(p); }, [slug, Boolean(p)]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const el = document.getElementById('buy-box');
     if (!el || !('IntersectionObserver' in window)) return undefined;
@@ -451,6 +453,8 @@ export function Checkout() {
   useTitle('Commande');
   const { lines, subtotal, clear } = useStore();
   const [communes, setCommunes] = useState(null);
+  const started = useRef(false);
+  useEffect(() => { if (!started.current && lines.length) { started.current = true; initiateCheckout(lines, subtotal); } }, [lines.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const [f, setF] = useState({ name: '', phone: '', wilaya: '', commune: '', mode: 'domicile', address: '', note: '' });
   const [touched, setTouched] = useState({});
   const [sending, setSending] = useState(false);
@@ -505,7 +509,7 @@ export function Checkout() {
       items: lines.map((l) => ({ slug: l.slug, brand: l.product.brand, name: l.product.name, price: l.product.price, qty: l.qty })),
       subtotal, shippingFee: fee, total, payment: 'livraison', status: 'nouvelle'
     };
-    const finish = (number) => { saveOrder({ ...order, number }); clear(); go(`/merci?n=${number}`); };
+    const finish = (number) => { purchase(lines, total, number); saveOrder({ ...order, number }); clear(); go(`/merci?n=${number}`); };
     const cloudOrder = {
       number: order.number, status: 'nouvelle', stockApplied: false, lang: isAr() ? 'ar' : 'fr',
       customer: { fullName: order.customer.name, phone: order.customer.phone },
