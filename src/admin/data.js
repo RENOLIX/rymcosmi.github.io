@@ -216,6 +216,9 @@ export async function markYalidine(list, user) {
 }
 /** Le colis a été supprimé chez Yalidine : la commande n’y est plus. */
 export const clearYalidine = (orderId) => updateDoc(doc(db, 'orders', orderId), { yalidine: deleteField(), updatedAt: serverTimestamp() });
+/** Paniers abandonnés (déposés par le site) */
+export const setCartState = (id, state, user) => updateDoc(doc(db, 'carts', id), { state, by: user?.name || user?.email || 'admin' });
+export const deleteCart = (id) => deleteDoc(doc(db, 'carts', id));
 export const setOrderNote = (orderId, adminNote) => updateDoc(doc(db, 'orders', orderId), { adminNote, updatedAt: serverTimestamp() });
 export const deleteOrder = (orderId) => deleteDoc(doc(db, 'orders', orderId));
 

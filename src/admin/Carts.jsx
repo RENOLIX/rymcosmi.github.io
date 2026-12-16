@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { fmtDA } from './data.js';
+import { useEffect, useMemo, useState } from 'react';
+import { deleteCart, fmtDA, millis, setCartState, useCollection } from './data.js';
 import { Btn, ConfirmBtn, Empty, fmtDate, PageHead, useToast } from './kit.jsx';
 import { Icon } from './icons.jsx';
 import { SkeletonRows } from './Dashboard.jsx';
-import { relay, relayError } from './yalidine.js';
+import { useSession } from './session.jsx';
 
 /* Paniers abandonnés : clientes qui ont saisi leur numéro dans le formulaire de commande
-   sans valider. Déposés par le site sur le relais Rzm, lus ici avec la connexion du panel. */
+   sans valider. Déposés par le site dans Firebase (collection « carts »), lisibles par l’équipe seulement. */
 const TABS = [
   { id: 'nouveau', label: 'À relancer' },
   { id: 'contacte', label: 'Contactées' },
@@ -37,22 +37,13 @@ function message(c) {
 
 export default function Carts() {
   const toast = useToast();
-  const [carts, setCarts] = useState(null);
-  const [error, setError] = useState('');
+  const { me } = useSession();
+  const { items, loading, error } = useCollection('carts');
   const [tab, setTab] = useState('nouveau');
   const [busy, setBusy] = useState('');
-
-  const load = useCallback(async () => {
-    setError('');
-    try {
-      const r = await relay({ action: 'carts' });
-      if (!r?.ok) { setError(relayError(r?.error, r?.message)); return; }
-      setCarts(r.carts || []);
-    } catch {
-      setError('Impossible de joindre le relais. Vérifiez la connexion.');
-    }
-  }, []);
-  useEffect(() => { load(); }, [load]);
+  const [, tick] = useState(0);
+  useEffect(() => { const t = setInterval(() => tick((n) => n + 1), 60000); return () => clearInterval(t); }, []); // « il y a … » à jour
+  const carts = useMemo(() => (loading ? null : items.map((c) => ({ ...c, last: millis(c.last), first: millis(c.first) })).sort((a, b) => b.last - a.last)), [items, loading]);
 
   const groups = useMemo(() => {
     const g = { nouveau: [], contacte: [], perdu: [], done: [] };
@@ -65,9 +56,7 @@ export default function Carts() {
   const mark = async (c, state) => {
     setBusy(c.id + state);
     try {
-      const r = await relay({ action: 'cartMark', id: c.id, state });
-      if (!r?.ok) throw new Error();
-      setCarts((all) => all.map((x) => (x.id === c.id ? { ...x, state } : x)));
+      await setCartState(c.id, state, me);
       toast(state === 'contacte' ? 'Panier marqué « contactée ».' : state === 'perdu' ? 'Panier classé « perdu ».' : 'Panier remis à relancer.');
     } catch {
       toast('Changement impossible. Réessayez.', 'error');
@@ -76,9 +65,7 @@ export default function Carts() {
   const remove = async (c) => {
     setBusy(c.id + 'del');
     try {
-      const r = await relay({ action: 'cartDelete', id: c.id });
-      if (!r?.ok) throw new Error();
-      setCarts((all) => all.filter((x) => x.id !== c.id));
+      await deleteCart(c.id);
       toast('Panier supprimé.');
     } catch {
       toast('Suppression impossible. Réessayez.', 'error');
@@ -88,9 +75,7 @@ export default function Carts() {
   return (
     <div className="apage">
       <PageHead title="Paniers abandonnés"
-        sub={carts ? `${groups.nouveau.length} à relancer · ${fmtDA(lost)} en attente` : 'Clientes qui ont commencé la commande sans la valider'}>
-        <Btn variant="line" onClick={() => { setCarts(null); load(); }}>Actualiser</Btn>
-      </PageHead>
+        sub={carts ? `${groups.nouveau.length} à relancer · ${fmtDA(lost)} en attente` : 'Clientes qui ont commencé la commande sans la valider'} />
       <div className="atabs" role="tablist" aria-label="Statut">
         {TABS.map((t) => (
           <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} className={`atab${tab === t.id ? ' is-on' : ''}`} onClick={() => setTab(t.id)}>
@@ -100,7 +85,7 @@ export default function Carts() {
       </div>
 
       {error ? (
-        <Empty icon="alert" title="Paniers indisponibles" action={<Btn variant="line" onClick={load}>Réessayer</Btn>}>{error}</Empty>
+        <Empty icon="alert" title="Paniers indisponibles">Vérifiez la connexion internet, puis rechargez la page.</Empty>
       ) : !carts ? <SkeletonRows n={4} /> : list.length === 0 ? (
         <Empty icon="orders" title={tab === 'nouveau' ? 'Aucun panier à relancer' : 'Rien ici pour le moment'}>
           {tab === 'nouveau' ? 'Dès qu’une cliente saisit son numéro sans valider sa commande, son panier apparaît ici.' : 'Choisissez un autre onglet.'}
@@ -156,7 +141,7 @@ export default function Carts() {
           })}
         </ul>
       )}
-      <p className="afield__hint">Un panier apparaît dès que la cliente saisit un numéro valide dans le formulaire de commande. S’il commande ensuite, il passe tout seul dans « Commandés ». Les paniers sont gardés 45 jours.</p>
+      <p className="afield__hint">Un panier apparaît dès que la cliente saisit un numéro valide dans le formulaire de commande. S’il commande ensuite, il passe tout seul dans « Commandés ». La liste se met à jour en direct.</p>
     </div>
   );
 }

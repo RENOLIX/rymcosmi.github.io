@@ -1,39 +1,55 @@
 /* Paniers abandonnés : dès que la cliente a saisi un numéro valide dans le formulaire de commande,
-   son panier est déposé (sans attendre) sur le relais Rzm (Google Apps Script). S'il commande,
-   le panier est marqué « converti ». L'équipe les voit dans le panel : Paniers abandonnés. */
-const RELAY = 'https://script.google.com/macros/s/AKfycbwdR3QbGmwjkr4I0iAqXFDMLyxOI-E2Rwt1DEL2AUiuloYQwdUphSo2_0HInrFxnElR/exec';
+   son panier est déposé dans Firebase (collection « carts », lisible seulement par l'équipe).
+   S'il commande, le panier est marqué « commandé ». L'équipe les voit dans le panel : Paniers abandonnés. */
 const KEY = 'rzm_checkout_id';
+const NEW = 'rzm_checkout_new';
 
 function cartId() {
   try {
     let id = sessionStorage.getItem(KEY);
-    if (!id) { id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); sessionStorage.setItem(KEY, id); }
+    if (!id) { id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); sessionStorage.setItem(KEY, id); sessionStorage.setItem(NEW, '1'); }
     return /^[a-z0-9]{8,32}$/.test(id) ? id : null;
   } catch { return null; }
 }
 
-const post = (body) => {
-  try {
-    // text/plain + no-cors : envoi simple, sans attendre de réponse (même si la page se ferme)
-    fetch(RELAY, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).catch(() => {});
-  } catch { /* hors ligne */ }
-};
-
 let last = '';
+let queue = Promise.resolve();
+const clip = (s, n) => String(s || '').slice(0, n);
+
 /** Dépose (ou met à jour) le panier en cours. N'envoie rien si rien n'a changé. */
-export function saveCart(data) {
+export function saveCart(d) {
   const id = cartId();
   if (!id) return;
+  const data = {
+    name: clip(d.name, 80), phone: d.phone, wilaya: clip(d.wilaya, 60), commune: clip(d.commune, 80),
+    mode: d.mode === 'bureau' ? 'bureau' : 'domicile', address: clip(d.address, 200), note: clip(d.note, 300),
+    lang: d.lang === 'ar' ? 'ar' : 'fr',
+    items: d.items.slice(0, 30).map((i) => ({ name: clip(i.name, 120), brand: clip(i.brand, 60), qty: i.qty, price: i.price, slug: clip(i.slug, 160) })),
+    subtotal: Math.round(d.subtotal || 0), total: Math.round(d.total || 0),
+  };
   const s = JSON.stringify(data);
   if (s === last) return;
   last = s;
-  post({ action: 'cart', cart: { ...data, id } });
+  // un envoi à la fois, dans l'ordre (le premier crée le panier)
+  queue = queue.then(async () => {
+    let isNew = false;
+    try { isNew = sessionStorage.getItem(NEW) === '1'; } catch { /* stockage bloqué */ }
+    const { saveCartDoc } = await import('./cloud.js');
+    await saveCartDoc(id, data, isNew);
+    try { sessionStorage.removeItem(NEW); } catch { /* stockage bloqué */ }
+  }).catch(() => { last = ''; });
 }
 
 /** Commande passée : le panier n'est plus abandonné. */
 export function cartDone(order) {
   const id = cartId();
-  if (id && last) post({ action: 'cartDone', id, order });
+  const had = Boolean(last);
   last = '';
-  try { sessionStorage.removeItem(KEY); } catch { /* stockage bloqué */ }
+  if (id && had) {
+    queue = queue.then(async () => {
+      const { saveCartDoc } = await import('./cloud.js');
+      await saveCartDoc(id, { done: true, order: String(order).slice(0, 40) }, false);
+    }).catch(() => {});
+  }
+  try { sessionStorage.removeItem(KEY); sessionStorage.removeItem(NEW); } catch { /* stockage bloqué */ }
 }

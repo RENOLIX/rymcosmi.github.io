@@ -27,6 +27,11 @@ export const getProductDoc = (id) => read(`products/${id}`).catch(() => undefine
 
 export const getMedia = (id) => read(`media/${id}`).then((d) => d?.data || null);
 
+/** Panier abandonné : dépôt / mise à jour (le site ne peut pas relire les paniers). */
+export function saveCartDoc(id, data, isNew) {
+  return setDoc(doc(db, 'carts', id), { ...data, ...(isNew ? { first: serverTimestamp(), state: 'nouveau', done: false } : {}), last: serverTimestamp() }, { merge: true });
+}
+
 /** Enregistre la commande ; si le numéro existe déjà (très rare), on en tire un autre. */
 export async function createOrder(order, renumber) {
   let o = order;

@@ -50,6 +50,26 @@ service cloud.firestore {
         && (d.note == null || (d.note is string && d.note.size() <= 1000));
     }
 
+    // Paniers abandonnés : le site dépose le panier en cours (sans pouvoir lire), l'équipe lit et traite
+    match /carts/{id} {
+      allow create: if id.matches('^[a-z0-9]{8,32}$') && validCart(request.resource.data)
+        && request.resource.data.done == false && request.resource.data.state == 'nouveau'
+        && request.resource.data.first == request.time;
+      allow update: if isStaff() || (validCart(request.resource.data) && resource.data.done == false
+        && request.resource.data.state == resource.data.state && request.resource.data.first == resource.data.first);
+      allow read, delete: if isStaff();
+    }
+    function validCart(d) {
+      return d.keys().hasOnly(['name', 'phone', 'wilaya', 'commune', 'mode', 'address', 'note', 'lang', 'items', 'subtotal', 'total', 'first', 'last', 'done', 'order', 'state', 'by'])
+        && d.phone is string && d.phone.matches('^0[5-7][0-9]{8}$')
+        && d.name is string && d.name.size() <= 80
+        && d.wilaya is string && d.wilaya.size() <= 60 && d.commune is string && d.commune.size() <= 80
+        && d.address is string && d.address.size() <= 200 && d.note is string && d.note.size() <= 300
+        && d.items is list && d.items.size() > 0 && d.items.size() <= 30
+        && d.subtotal is number && d.total is number && d.done is bool
+        && d.last == request.time;
+    }
+
     // Équipe : premier admin créé une seule fois (avec meta/setup), puis géré par les admins
     match /staff/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isStaff());
