@@ -819,3 +819,20 @@ a.arow:hover { background: #faf9f6; }
 @media (max-width: 640px) {
   .ayal__cod { margin-left: 0; }
 }
+
+/* ---------- Paniers abandonnés ---------- */
+.acarts { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .75rem; }
+.acart { display: grid; gap: .6rem; padding: 1rem; border: 1px solid var(--a-line); border-radius: 14px; background: var(--a-panel); }
+.acart__head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
+.acart__name { margin: 0; font-weight: 700; font-size: 16px; display: flex; flex-wrap: wrap; gap: .25rem .6rem; align-items: baseline; }
+.acart__name .num { font-weight: 500; color: var(--ink-2); font-size: 14px; }
+.acart__meta { margin: .2rem 0 0; font-size: 13.5px; color: var(--ink-2); overflow-wrap: anywhere; }
+.acart__when { display: grid; justify-items: end; gap: .25rem; text-align: right; flex-shrink: 0; }
+.acart__when small { font-size: 12.5px; color: var(--a-ink-3); }
+.acart__items { list-style: none; margin: 0; padding: .6rem .75rem; display: grid; gap: .3rem; background: #faf9f7; border-radius: 10px; font-size: 14px; }
+.acart__items li { display: flex; justify-content: space-between; gap: .75rem; }
+.acart__items li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .acart__head { flex-direction: column; }
+  .acart__when { justify-items: start; text-align: left; grid-auto-flow: column; align-items: center; }
+}

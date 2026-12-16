@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { initiateCheckout, purchase, viewContent } from './pixel.js';
+import { cartDone, saveCart } from './abandon.js';
 const FREE_ALGER = 15000, FREE_OTHER = 20000;
 const freeFrom = (code) => (Number(code) === 16 ? FREE_ALGER : FREE_OTHER);
 import Icon from './Icon.jsx';
@@ -468,6 +469,18 @@ export function Checkout() {
   const fee = w ? (subtotal >= freeFrom(w.code) ? 0 : Number(w[mode]) || 0) : 0;
   const total = subtotal + fee;
   const communeList = (communes && f.wilaya && communes[f.wilaya]?.communes) || [];
+  // panier abandonné : déposé dès qu’un numéro valide est saisi, mis à jour pendant la saisie
+  const phoneOk = /^0[5-7]\d{8}$/.test(cleanPhone(f.phone));
+  useEffect(() => {
+    if (!phoneOk || !lines.length || sending) return undefined;
+    const t = setTimeout(() => saveCart({
+      name: f.name.trim(), phone: cleanPhone(f.phone), wilaya: w ? `${pad(w.code)} ${w.name}` : '', commune: f.commune, mode,
+      address: f.address.trim(), note: f.note.trim(), lang: isAr() ? 'ar' : 'fr',
+      items: lines.map((l) => ({ name: l.product.name, brand: l.product.brand || '', qty: l.qty, price: l.product.price, slug: l.product.page || l.slug })),
+      subtotal, total,
+    }), 1200);
+    return () => clearTimeout(t);
+  }, [phoneOk, f.name, f.phone, f.wilaya, f.commune, mode, f.address, f.note, lines, subtotal, total, sending]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const errors = {
     name: f.name.trim().length < 3 ? t('Indiquez votre nom et prénom.') : '',
@@ -509,7 +522,7 @@ export function Checkout() {
       items: lines.map((l) => ({ slug: l.slug, brand: l.product.brand, name: l.product.name, price: l.product.price, qty: l.qty })),
       subtotal, shippingFee: fee, total, payment: 'livraison', status: 'nouvelle'
     };
-    const finish = (number) => { purchase(lines, total, number); saveOrder({ ...order, number }); clear(); go(`/merci?n=${number}`); };
+    const finish = (number) => { cartDone(number); purchase(lines, total, number); saveOrder({ ...order, number }); clear(); go(`/merci?n=${number}`); };
     const cloudOrder = {
       number: order.number, status: 'nouvelle', stockApplied: false, lang: isAr() ? 'ar' : 'fr',
       customer: { fullName: order.customer.name, phone: order.customer.phone },

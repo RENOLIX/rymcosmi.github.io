@@ -211,7 +211,7 @@ export function parcelOf(order, { deskId = null, open = 'NON' } = {}) {
   };
 }
 
-async function relay(payload) {
+export async function relay(payload) {
   if (!RELAY_URL) throw new Error('relais-absent');
   const { adminAuth } = await import('./fb.js');
   const idToken = await adminAuth.currentUser?.getIdToken();

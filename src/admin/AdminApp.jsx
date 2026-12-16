@@ -14,11 +14,13 @@ import Categories from './Categories.jsx';
 import Brands from './Brands.jsx';
 import Shipping from './Shipping.jsx';
 import Team from './Team.jsx';
+import Carts from './Carts.jsx';
 
 const BASE = import.meta.env.BASE_URL;
 const NAV = [
   { to: '', label: 'Tableau de bord', icon: 'dashboard', el: Dashboard },
   { to: 'commandes', label: 'Commandes', icon: 'orders', badge: true, el: Orders },
+  { to: 'paniers', label: 'Paniers abandonnés', icon: 'cart', el: Carts },
   { to: 'produits', label: 'Produits', icon: 'package', el: Products },
   { to: 'stock', label: 'Stock', icon: 'warehouse', el: Stock },
   { to: 'categories', label: 'Catégories', icon: 'layers', admin: true, el: Categories },
