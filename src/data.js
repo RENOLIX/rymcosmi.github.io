@@ -11,8 +11,8 @@ export const img = (name) => `${BASE}img/${name}`;
 export const SHOP = {
   name: 'Rzm Beauty',
   fullName: 'Rzm Beauty Makeup',
-  phone: '0556 63 27 95',
-  phoneIntl: '213556632795',
+  phone: '0770 66 35 05',
+  phoneIntl: '213770663505',
   email: 'contact@rzmbeauty.dz',
   instagram: 'rzm_shopping',
   instagramUrl: 'https://www.instagram.com/rzm_shopping',

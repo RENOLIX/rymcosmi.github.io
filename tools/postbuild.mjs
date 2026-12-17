@@ -6,7 +6,7 @@ import { MINE } from '../src/base-data.js';
 
 const SITE = 'https://rzmshopping.com';
 const NAME = 'Rzm Beauty Makeup';
-const PHONE = '+213556632795';
+const PHONE = '+213770663505';
 const TODAY = new Date().toISOString().slice(0, 10);
 const html = readFileSync('dist/index.html', 'utf8');
 const catalog = JSON.parse(readFileSync('src/catalog.json', 'utf8'));
